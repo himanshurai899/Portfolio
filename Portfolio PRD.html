@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Portfolio PRD — Himanshu Rai</title>
+
+<link rel="preconnect" href=https://fonts.googleapis.com />
+
+<link rel="preconnect" href=https://fonts.gstatic.com crossorigin />
+
+<link href=https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap rel="stylesheet" />
+
+<style>
+
+  :root{
+
+    --bg:#0a0a0b;
+
+    --bg-soft:#111113;
+
+    --panel:#141416;
+
+    --line:#26262a;
+
+    --ink:#f4f1ea;
+
+    --ink-dim:#a8a39a;
+
+    --ink-faint:#6f6a62;
+
+    --accent:#e0844b;
+
+    --accent-2:#7c8cff;
+
+    --green:#73d99a;
+
+    --serif:'Instrument Serif', Georgia, serif;
+
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+
+    --sans:'Hanken Grotesk', system-ui, sans-serif;
+
+    --maxw:880px;
+
+  }
+
+  *{box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+
+    margin:0;
+
+    background:var(--bg);
+
+    color:var(--ink);
+
+    font-family:var(--sans);
+
+    font-size:17px;
+
+    line-height:1.7;
+
+    -webkit-font-smoothing:antialiased;
+
+  }
+
+  ::selection{background:var(--accent);color:#0a0a0b;}
+
+ 
+
+  /* scroll progress */
+
+  #bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:50;transition:width .1s linear;}
+
+ 
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;}
+
+ 
+
+  /* ───── masthead ───── */
+
+  header.mast{
+
+    border-bottom:1px solid var(--line);
+
+    padding:96px 0 56px;
+
+    margin-bottom:8px;
+
+  }
+
+  .kicker{
+
+    font-family:var(--mono);
+
+    font-size:12px;
+
+    letter-spacing:.28em;
+
+    text-transform:uppercase;
+
+    color:var(--accent);
+
+    margin:0 0 28px;
+
+    display:flex;gap:14px;align-items:center;
+
+  }
+
+  .kicker::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  h1.title{
+
+    font-family:var(--serif);
+
+    font-weight:400;
+
+    font-size:clamp(46px,8vw,86px);
+
+    line-height:.98;
+
+    letter-spacing:-.01em;
+
+    margin:0 0 26px;
+
+  }
+
+  h1.title em{color:var(--accent);font-style:italic;}
+
+  .deck{
+
+    font-size:19px;
+
+    color:var(--ink-dim);
+
+    max-width:62ch;
+
+    margin:0 0 36px;
+
+  }
+
+  .meta-row{
+
+    display:flex;flex-wrap:wrap;gap:10px 36px;
+
+    font-family:var(--mono);font-size:12.5px;color:var(--ink-faint);
+
+    letter-spacing:.04em;
+
+  }
+
+  .meta-row b{color:var(--ink);font-weight:500;}
+
+ 
+
+  /* ───── section ───── */
+
+  section{padding:62px 0;border-bottom:1px solid var(--line);}
+
+  .sec-num{
+
+    font-family:var(--mono);font-size:12px;color:var(--accent);
+
+    letter-spacing:.2em;display:block;margin-bottom:14px;
+
+  }
+
+  h2{
+
+    font-family:var(--serif);font-weight:400;
+
+    font-size:clamp(30px,4.6vw,46px);
+
+    line-height:1.04;letter-spacing:-.01em;margin:0 0 10px;
+
+  }
+
+  h3{
+
+    font-family:var(--sans);font-weight:700;font-size:18px;
+
+    letter-spacing:.01em;margin:38px 0 10px;
+
+  }
+
+  h4{
+
+    font-family:var(--mono);font-weight:500;font-size:12.5px;
+
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent-2);
+
+    margin:30px 0 12px;
+
+  }
+
+  p{margin:0 0 16px;text-wrap:pretty;}
+
+  p.lead{font-size:19px;color:var(--ink-dim);max-width:64ch;}
+
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;}
+
+  a:hover{border-bottom-color:var(--accent);}
+
+  strong{color:var(--ink);font-weight:600;}
+
+  em.q{font-family:var(--serif);font-style:italic;font-size:1.18em;color:var(--ink);}
+
+ 
+
+  ul.clean{list-style:none;padding:0;margin:0 0 16px;}
+
+  ul.clean li{
+
+    position:relative;padding-left:26px;margin-bottom:11px;color:var(--ink-dim);
+
+  }
+
+  ul.clean li::before{
+
+    content:"→";position:absolute;left:0;top:0;color:var(--accent);font-family:var(--mono);
+
+  }
+
+  ul.clean li strong{color:var(--ink);}
+
+ 
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+  @media(max-width:640px){.grid2{grid-template-columns:1fr;}}
+
+ 
+
+  .card{
+
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+
+    padding:22px 24px;
+
+  }
+
+  .card h3{margin-top:0;}
+
+  .card .tag{
+
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+
+    color:var(--ink-faint);
+
+  }
+
+ 
+
+  /* source mapping table */
+
+  table{width:100%;border-collapse:collapse;margin:18px 0 8px;font-size:15px;}
+
+  th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top;}
+
+  th{
+
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+
+    color:var(--accent);font-weight:500;
+
+  }
+
+  td:first-child{color:var(--ink);font-weight:600;white-space:nowrap;}
+
+  td{color:var(--ink-dim);}
+
+ 
+
+  /* sitemap / flow */
+
+  .map{
+
+    font-family:var(--mono);font-size:13px;line-height:2.1;color:var(--ink-dim);
+
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;
+
+    padding:24px 26px;overflow-x:auto;
+
+  }
+
+  .map .n{color:var(--accent);}
+
+  .map .c{color:var(--ink-faint);}
+
+ 
+
+  /* spec block */
+
+  .spec{
+
+    border-left:2px solid var(--accent);
+
+    padding:4px 0 4px 22px;margin:22px 0;
+
+  }
+
+  .spec .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);}
+
+ 
+
+  /* swatches */
+
+  .sw-row{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0;}
+
+  .sw{width:118px;}
+
+  .sw .chip{height:64px;border-radius:10px;border:1px solid var(--line);}
+
+  .sw .nm{font-family:var(--mono);font-size:11px;margin-top:7px;color:var(--ink-dim);}
+
+  .sw .hx{font-family:var(--mono);font-size:11px;color:var(--ink-faint);}
+
+ 
+
+  /* direction cards */
+
+  .dirs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;}
+
+  @media(max-width:640px){.dirs{grid-template-columns:1fr;}}
+
+  .dir{border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+
+  .dir .pv{height:96px;display:flex;align-items:center;padding:0 20px;font-size:22px;}
+
+  .dir .bd{padding:16px 20px;}
+
+  .dir .bd .t{font-weight:700;margin-bottom:4px;}
+
+  .dir .bd .d{font-size:14px;color:var(--ink-dim);}
+
+ 
+
+  .quote{
+
+    font-family:var(--serif);font-size:clamp(26px,4.5vw,40px);line-height:1.2;
+
+    color:var(--ink);margin:14px 0;letter-spacing:-.01em;
+
+  }
+
+  .quote .a{color:var(--accent);}
+
+ 
+
+  .pill{
+
+    display:inline-block;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;
+
+    padding:5px 11px;border:1px solid var(--line);border-radius:999px;color:var(--ink-dim);
+
+    margin:0 6px 8px 0;
+
+  }
+
+  .footnote{font-family:var(--mono);font-size:12px;color:var(--ink-faint);margin-top:8px;}
+
+ 
+
+  footer{padding:56px 0 90px;}
+
+  footer .big{font-family:var(--serif);font-size:clamp(28px,5vw,48px);line-height:1.05;margin-bottom:18px;}
+
+ 
+
+  @media print{
+
+    body{background:#fff;color:#111;font-size:11pt;}
+
+    #bar,.noprint{display:none!important;}
+
+    section,header.mast{border-color:#ddd;}
+
+    .card,.map,.dir{break-inside:avoid;}
+
+    a{color:#111;}
+
+  }
+
+</style>
+
+</head>
+
+<body>
+
+<div id="bar"></div>
+
+ 
+
+<div class="wrap">
+
+ 
+
+  <header class="mast">
+
+    <p class="kicker">Product Requirements · v1.0 · Jun 2026</p>
+
+    <h1 class="title">Portfolio site for a <em>systems modernizer.</em></h1>
+
+    <p class="deck">A complete build spec for the personal portfolio of Himanshu Rai — Full-Stack .NET Engineer. Blends an immersive, cinematic feel with a playful "get to know me" layer, sourced from résumé, GitHub, and LinkedIn.</p>
+
+    <div class="meta-row">
+
+      <span>OWNER&nbsp; <b>Himanshu Rai</b></span>
+
+      <span>ROLE&nbsp; <b>SE III · MRI Software</b></span>
+
+      <span>GOAL&nbsp; <b>Personal brand &amp; credibility</b></span>
+
+      <span>STACK&nbsp; <b>HTML · CSS · JS</b></span>
+
+    </div>
+
+  </header>
+
+ 
+
+  <!-- 00 NORTH STAR -->
+
+  <section id="northstar">
+
+    <span class="sec-num">00 / NORTH STAR</span>
+
+    <h2>One idea the whole site protects.</h2>
+
+    <p class="quote">The engineer who turns <span class="a">tangled legacy systems</span> into clean, modern architecture.</p>
+
+    <p class="lead">Every layout decision, animation, and line of copy ladders up to this. If an element doesn't reinforce "chaos → order, legacy → modern," it gets cut. This is also the literal motion metaphor: tangled lines untangle into clean grids; messy code refactors itself on scroll.</p>
+
+    <h4>Design tenets</h4>
+
+    <ul class="clean">
+
+      <li><strong>Precise, not corporate.</strong> Confident, technical voice. No buzzword soup, no recruiter-speak, no "passionate about leveraging synergies."</li>
+
+      <li><strong>Earned motion.</strong> Animation intensity is high (9/10) but every movement means something — it demonstrates the chaos→order thesis, never decorates for its own sake.</li>
+
+      <li><strong>Proof over claims.</strong> Lead with what was built (DSL platform, NL-to-SQL engine), shown as artifacts, not adjectives.</li>
+
+      <li><strong>Human, not template.</strong> A real personality layer (sports, 90s music, gaming, travel) sits beside the work — the thing that makes it unmistakably his.</li>
+
+      <li><strong>Mobile is the primary canvas.</strong> Designed phone-first; the desktop experience is the enhancement.</li>
+
+    </ul>
+
+  </section>
+
+ 
+
+  <!-- 01 AUDIENCE -->
+
+  <section id="audience">
+
+    <span class="sec-num">01 / AUDIENCE &amp; JOB</span>
+
+    <h2>Who's reading, and what they need in 30 seconds.</h2>
+
+    <div class="grid2">
+
+      <div class="card">
+
+        <span class="tag">Primary</span>
+
+        <h3>Eng leaders &amp; senior peers</h3>
+
+        <p>Hiring managers, staff engineers, tech leads evaluating depth. They want signal: architecture decisions, ownership, modernization track record, AI fluency. They scan, then dig.</p>
+
+      </div>
+
+      <div class="card">
+
+        <span class="tag">Secondary</span>
+
+        <h3>Recruiters &amp; the .NET / AI community</h3>
+
+        <p>Skimming for keywords and credibility. Need a fast, scannable surface (stack, years, current role) plus an obvious way to reach out or grab the résumé.</p>
+
+      </div>
+
+    </div>
+
+    <h4>The 30-second test</h4>
+
+    <p>On first paint, a visitor must grasp: <strong>who</strong> (Himanshu, full-stack .NET, 5+ yrs), <strong>what's special</strong> (legacy → clean architecture + AI/LangGraph), and <strong>where to go next</strong> (work, or contact). If those three don't land in half a minute, the design has failed.</p>
+
+  </section>
+
+ 
+
+  <!-- 02 SOURCES -->
+
+  <section id="sources">
+
+    <span class="sec-num">02 / SOURCE OF TRUTH</span>
+
+    <h2>Three inputs, three distinct jobs.</h2>
+
+    <p class="lead">Each source feeds a different layer of the site. We never dump raw data — we translate it.</p>
+
+    <table>
+
+      <thead><tr><th>Source</th><th>Feeds</th><th>How we use it</th></tr></thead>
+
+      <tbody>
+
+        <tr><td>Résumé&nbsp;(PDF)</td><td>Structure</td><td>Career timeline (Luxsh → Helios → MRI), skills taxonomy, certifications, the SE I → II → III progression. The skeleton.</td></tr>
+
+        <tr><td>GitHub</td><td>Proof of work</td><td>Public repos &amp; languages (C#-forward) as evidence; READMEs as project copy; tech-stack chips; "recent work" signal. <span style="color:var(--ink-faint)">Note: strongest work is proprietary at MRI — described richly, not linked.</span></td></tr>
+
+        <tr><td>LinkedIn</td><td>Narrative</td><td>The story &amp; voice behind the bullet points — rewritten into a human About section and connective tissue between roles.</td></tr>
+
+        <tr><td>Interview</td><td>Personality</td><td>Sports, gaming, 90s Indian/devotional music, travel, AI self-study — powers the "Beyond the code" layer.</td></tr>
+
+      </tbody>
+
+    </table>
+
+    <p class="footnote">// Because most flagship work (DSL/ANTLR platform, NL-to-SQL) lives in private enterprise repos, project cards lead with outcome + architecture narrative rather than "View source." Public GitHub is surfaced as a secondary "open-source &amp; experiments" strip.</p>
+
+  </section>
+
+ 
+
+  <!-- 03 IA -->
+
+  <section id="ia">
+
+    <span class="sec-num">03 / INFORMATION ARCHITECTURE</span>
+
+    <h2>Single-page, scroll-driven, six movements.</h2>
+
+    <p class="lead">One continuous page — like a film, not a filing cabinet. A minimal fixed nav lets people jump; scroll tells the story in order.</p>
+
+    <div class="map">
+
+<span class="c">// single-page scroll, anchored nav</span><br/>
+
+<span class="n">01</span> HERO &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ name, thesis, the chaos→order animation<br/>
+
+<span class="n">02</span> ABOUT &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ human rewrite of the LinkedIn story<br/>
+
+<span class="n">03</span> WORK &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ interactive career timeline (4 roles)<br/>
+
+<span class="n">04</span> PROJECTS &nbsp;→ flagship builds, README-style, tech chips<br/>
+
+<span class="n">05</span> STACK &nbsp;&nbsp;&nbsp;&nbsp;→ skills, organized + a focus on AI/LangGraph<br/>
+
+<span class="n">06</span> BEYOND &nbsp;&nbsp;&nbsp;→ "get to know me" — sports, games, music, travel<br/>
+
+<span class="n">07</span> CONTACT &nbsp;&nbsp;→ email, LinkedIn, GitHub, résumé download<br/>
+
+    </div>
+
+    <h4>Persistent chrome</h4>
+
+    <ul class="clean">
+
+      <li><strong>Top-left wordmark</strong> — "HR" monogram / "himanshu rai" in mono, scroll-to-top.</li>
+
+      <li><strong>Right-side section rail</strong> (desktop) — dot nav showing progress; collapses to a hamburger / bottom bar on mobile.</li>
+
+      <li><strong>Cursor companion</strong> (desktop, pointer devices only) — a soft glow that reacts to interactive elements; disabled on touch &amp; for reduced-motion.</li>
+
+    </ul>
+
+  </section>
+
+ 
+
+  <!-- 04 SECTION SPECS -->
+
+  <section id="specs">
+
+    <span class="sec-num">04 / SECTION SPECIFICATIONS</span>
+
+    <h2>What each movement does.</h2>
+
+ 
+
+    <h3>01 — Hero</h3>
+
+    <div class="spec">
+
+      <span class="lbl">Intent</span>
+
+      <p style="margin:6px 0 0;">Land the thesis in one breath, and demonstrate it visually. A field of tangled, drifting lines (canvas/SVG) resolves on load — and on cursor proximity — into an ordered grid. Headline set in Instrument Serif, oversized.</p>
+
+    </div>
+
+    <ul class="clean">
+
+      <li><strong>Headline:</strong> <em class="q">"I rebuild software that's afraid to change."</em> (or A/B with the north-star line).</li>
+
+      <li><strong>Sub:</strong> mono one-liner — <code style="font-family:var(--mono);color:var(--green)">full-stack .NET engineer · 5+ yrs · Vadodara, India</code></li>
+
+      <li><strong>Live status chip:</strong> "Currently → going deep on LangGraph &amp; RAG."</li>
+
+      <li><strong>Motion:</strong> chaos→order resolve on load (respects reduced-motion → shows resolved end-state immediately).</li>
+
+    </ul>
+
+ 
+
+    <h3>02 — About <span style="font-weight:400;color:var(--ink-faint);font-size:14px;">(LinkedIn, rewritten human)</span></h3>
+
+    <div class="spec">
+
+      <span class="lbl">Draft copy — first person, no corporate gloss</span>
+
+      <p style="margin:8px 0 0;color:var(--ink);">"I'm Himanshu — a full-stack .NET engineer in Vadodara. For five years I've done one thing obsessively: take software that's grown tangled, fragile, and scared of change, and rebuild it into something clean, secure, and ready for what's next.</p>
+
+      <p style="margin:8px 0 0;color:var(--ink);">Lately that means teaching old systems new tricks — a domain-specific language built on ANTLR so non-engineers can author business logic, and an AI layer that turns plain English into SQL using LangGraph and LangChain. I care about test coverage that actually means something, architecture that survives contact with reality, and shipping with the help of agentic tooling instead of fighting it.</p>
+
+      <p style="margin:8px 0 0;color:var(--ink);">Away from the keyboard I'm probably on a badminton or football court, deep in a PS5 campaign, or playing 90s Hindi music far too loud."</p>
+
+    </div>
+
+    <p class="footnote">// Tone: technical &amp; precise, but warm. First person. Short sentences. No "results-driven professional."</p>
+
+ 
+
+    <h3>03 — Work / Career timeline</h3>
+
+    <div class="spec">
+
+      <span class="lbl">Intent</span>
+
+      <p style="margin:6px 0 0;">A vertical, scroll-reveal timeline showing the SE I → II → III climb. Each node expands to reveal 2–3 outcome bullets (not duty lists). The connecting line "draws itself" as you scroll — reinforcing the build/architecture metaphor.</p>
+
+    </div>
+
+    <table>
+
+      <thead><tr><th>When</th><th>Role</th><th>Headline outcome</th></tr></thead>
+
+      <tbody>
+
+        <tr><td>2025–now</td><td>SE III · MRI Software</td><td>Built a DSL platform + AI NL-to-SQL &amp; chatbot; drove agentic dev workflows.</td></tr>
+
+        <tr><td>2023–25</td><td>SE II · MRI Software</td><td>Modernized legacy → scalable APIs + Angular; 90%+ test coverage in CI/CD.</td></tr>
+
+        <tr><td>2021–23</td><td>SE · Helios Solutions</td><td>Shipped .NET Core / Blazor apps to Azure with Identity &amp; RBAC.</td></tr>
+
+        <tr><td>2020–21</td><td>.NET Dev · Luxsh</td><td>Real-time SignalR features; EF repository pattern; SQL tuning.</td></tr>
+
+      </tbody>
+
+    </table>
+
+ 
+
+    <h3>04 — Projects <span style="font-weight:400;color:var(--ink-faint);font-size:14px;">(the proof — lead with AI)</span></h3>
+
+    <div class="spec">
+
+      <span class="lbl">Card pattern (README-style, human)</span>
+
+      <p style="margin:6px 0 0;">Each project reads like a great README: a one-line "what it is," a short "why it mattered," the architecture in plain language, and a tech-chip row. No SaaS-marketing tone. Hover/scroll reveals a secondary detail panel.</p>
+
+    </div>
+
+    <ul class="clean">
+
+      <li><strong>① NL-to-SQL Engine &amp; Agentic Chatbot</strong> — <span style="color:var(--ink-dim)">plain English → SQL via LangGraph/LangChain; agent-based intent classification across SQL + docs retrieval. <em>Lead project.</em></span></li>
+
+      <li><strong>② DSL Platform (ANTLR)</strong> — <span style="color:var(--ink-dim)">a proprietary language so business users author logic; .NET libs + REST APIs + Angular UI, high coverage, Azure DevOps CI/CD.</span></li>
+
+      <li><strong>③ Property Management Modernization</strong> — <span style="color:var(--ink-dim)">legacy → three-tier .NET Core + Angular; security &amp; scale uplift. The thesis, literally.</span></li>
+
+      <li><strong>④ 3D Canvas Customizer</strong> — <span style="color:var(--ink-dim)">FabricJS + ThreeJS interactive customizer — a playful, visual one.</span></li>
+
+      <li><strong>Open-source strip</strong> — <span style="color:var(--ink-dim)">public GitHub repos (e.g. .NET 6 JWT API) as live, linkable experiments.</span></li>
+
+    </ul>
+
+ 
+
+    <h3>05 — Stack</h3>
+
+    <p>Skills grouped, not a tag-cloud dump: <strong>Backend</strong> · <strong>Frontend</strong> · <strong>Cloud/DevOps</strong> · <strong>Data/Security</strong> · <strong>AI &amp; Tooling</strong> (given visual priority). Each group animates in; AI block gets a distinct treatment to signal where his curiosity points now.</p>
+
+    <div style="margin-top:10px;">
+
+      <span class="pill">.NET Core</span><span class="pill">C#</span><span class="pill">ASP.NET</span><span class="pill">Angular</span><span class="pill">TypeScript</span><span class="pill">Azure</span><span class="pill">ANTLR</span><span class="pill" style="border-color:var(--accent-2);color:var(--accent-2)">LangGraph</span><span class="pill" style="border-color:var(--accent-2);color:var(--accent-2)">LangChain</span><span class="pill" style="border-color:var(--accent-2);color:var(--accent-2)">RAG</span><span class="pill">SignalR</span><span class="pill">SQL</span><span class="pill">Playwright</span>
+
+    </div>
+
+ 
+
+    <h3>06 — Beyond the code <span style="font-weight:400;color:var(--ink-faint);font-size:14px;">(the human layer)</span></h3>
+
+    <div class="spec">
+
+      <span class="lbl">Intent</span>
+
+      <p style="margin:6px 0 0;">The itomdev-style "get to know me" moment. Interactive cards/tiles the visitor can poke at — each a facet of him. Playful but tasteful; this is what kills the "AI template" feeling.</p>
+
+    </div>
+
+    <ul class="clean">
+
+      <li><strong>On the court</strong> — badminton, football, volleyball, cricket &amp; the outdoors.</li>
+
+      <li><strong>Controller in hand</strong> — PS5, PC &amp; mobile gaming.</li>
+
+      <li><strong>On repeat</strong> — 90s Hindi &amp; devotional music (a small "now playing" flourish).</li>
+
+      <li><strong>Always learning</strong> — currently deep in AI / RAG / agents.</li>
+
+      <li><strong>On the move</strong> — travel &amp; new places.</li>
+
+    </ul>
+
+ 
+
+    <h3>07 — Contact</h3>
+
+    <p>A confident closing statement (serif, large), then the essentials: <strong>email</strong>, <strong>LinkedIn</strong>, <strong>GitHub</strong>, and a <strong>résumé download</strong>. An interactive sign-off ties back to the chaos→order motif (e.g. the tangled lines reassemble into his initials).</p>
+
+  </section>
+
+ 
+
+  <!-- 05 MOTION -->
+
+  <section id="motion">
+
+    <span class="sec-num">05 / MOTION &amp; INTERACTION</span>
+
+    <h2>High intensity, all of it meaningful.</h2>
+
+    <ul class="clean">
+
+      <li><strong>Chaos → order</strong> — the signature: tangled lines/particles resolving into grids in the hero &amp; contact.</li>
+
+      <li><strong>Self-drawing line</strong> — the timeline connector draws on scroll.</li>
+
+      <li><strong>Scroll-reveal</strong> — text &amp; cards rise + fade in via IntersectionObserver, staggered.</li>
+
+      <li><strong>Cursor companion</strong> — glow that grows/labels over interactive targets (pointer devices only).</li>
+
+      <li><strong>Magnetic + tilt</strong> — buttons and project cards subtly attract the cursor / tilt on hover.</li>
+
+      <li><strong>Refactor reveal</strong> — an optional code block that "cleans itself up" on view.</li>
+
+    </ul>
+
+    <div class="spec">
+
+      <span class="lbl">Non-negotiable guardrails</span>
+
+      <p style="margin:6px 0 0;">All motion respects <code style="font-family:var(--mono);color:var(--green)">prefers-reduced-motion</code> (end-states shown instantly). Animations are GPU-friendly (transform/opacity only). Nothing loops forever in the viewport. Target a smooth 60fps on mid-range phones.</p>
+
+    </div>
+
+  </section>
+
+ 
+
+  <!-- 06 VISUAL SYSTEM -->
+
+  <section id="visual">
+
+    <span class="sec-num">06 / VISUAL SYSTEM</span>
+
+    <h2>Editorial type, near-black canvas, one warm accent.</h2>
+
+ 
+
+    <h4>Typography — mixed serif + mono</h4>
+
+    <ul class="clean">
+
+      <li><strong>Instrument Serif</strong> — display headlines (oversized, the editorial voice).</li>
+
+      <li><strong>Hanken Grotesk</strong> — body &amp; UI (clean, warm, not Inter).</li>
+
+      <li><strong>JetBrains Mono</strong> — labels, kickers, code, data (the technical accent).</li>
+
+    </ul>
+
+ 
+
+    <h4>Core palette (default — "Editorial Noir")</h4>
+
+    <div class="sw-row">
+
+      <div class="sw"><div class="chip" style="background:#0a0a0b"></div><div class="nm">Canvas</div><div class="hx">#0A0A0B</div></div>
+
+      <div class="sw"><div class="chip" style="background:#141416"></div><div class="nm">Panel</div><div class="hx">#141416</div></div>
+
+      <div class="sw"><div class="chip" style="background:#f4f1ea"></div><div class="nm">Ink</div><div class="hx">#F4F1EA</div></div>
+
+      <div class="sw"><div class="chip" style="background:#e0844b"></div><div class="nm">Accent</div><div class="hx">#E0844B</div></div>
+
+      <div class="sw"><div class="chip" style="background:#7c8cff"></div><div class="nm">AI accent</div><div class="hx">#7C8CFF</div></div>
+
+      <div class="sw"><div class="chip" style="background:#73d99a"></div><div class="nm">Code green</div><div class="hx">#73D99A</div></div>
+
+    </div>
+
+ 
+
+    <h4>Four switchable directions (live in a Tweaks panel)</h4>
+
+    <div class="dirs">
+
+      <div class="dir">
+
+        <div class="pv" style="background:#0a0a0b;color:#f4f1ea;font-family:var(--serif)">Editorial Noir <span style="color:#e0844b">.</span></div>
+
+        <div class="bd"><div class="t">Editorial Noir <span style="font-family:var(--mono);font-size:11px;color:var(--green)">default</span></div><div class="d">Near-black, serif display, warm copper accent. Premium &amp; cinematic.</div></div>
+
+      </div>
+
+      <div class="dir">
+
+        <div class="pv" style="background:#0d1117;color:#73d99a;font-family:var(--mono);font-size:15px">&gt; const me = dev()</div>
+
+        <div class="bd"><div class="t">Terminal</div><div class="d">Code-forward, mono-heavy, phosphor green/blue. For the developer's developer.</div></div>
+
+      </div>
+
+      <div class="dir">
+
+        <div class="pv" style="background:#f4f1ea;color:#1a1a1a;font-family:var(--serif)">Warm Paper</div>
+
+        <div class="bd"><div class="t">Warm Paper</div><div class="d">Light, bone/cream, high-contrast editorial. Calm and confident.</div></div>
+
+      </div>
+
+      <div class="dir">
+
+        <div class="pv" style="background:#141019;color:#b9a8ff;font-family:var(--serif)">Neon Architect</div>
+
+        <div class="bd"><div class="t">Neon Architect</div><div class="d">Dark with electric violet glow. The most expressive option.</div></div>
+
+      </div>
+
+    </div>
+
+    <p class="footnote">// Default ships as Editorial Noir. The other three are one tap away so the look can be tuned without a rebuild.</p>
+
+  </section>
+
+ 
+
+  <!-- 07 TECH / NFR -->
+
+  <section id="tech">
+
+    <span class="sec-num">07 / TECHNICAL &amp; NON-FUNCTIONAL</span>
+
+    <h2>Fast, accessible, single static page.</h2>
+
+    <div class="grid2">
+
+      <div class="card"><h3>Build</h3><p>Static HTML/CSS/JS (React optional for state). No backend. Deployable to GitHub Pages / Netlify / Vercel. Self-contained, offline-capable.</p></div>
+
+      <div class="card"><h3>Performance</h3><p>&lt; 1.5s first paint on 4G. Lazy-load below-fold. Transform/opacity-only animation. Lighthouse 90+ across the board.</p></div>
+
+      <div class="card"><h3>Accessibility</h3><p>WCAG AA contrast, full keyboard nav, semantic landmarks, focus states, <code style="font-family:var(--mono);font-size:12px">prefers-reduced-motion</code> honored, alt text everywhere.</p></div>
+
+      <div class="card"><h3>Responsive</h3><p>Phone-first. Fluid type (clamp). Touch targets ≥ 44px. Cursor/tilt effects gate on pointer:fine. Tested 360px → 1920px.</p></div>
+
+      <div class="card"><h3>SEO &amp; share</h3><p>Open Graph + Twitter cards, descriptive title/meta, JSON-LD <code style="font-family:var(--mono);font-size:12px">Person</code> schema, sitemap.</p></div>
+
+      <div class="card"><h3>Analytics (optional)</h3><p>Privacy-friendly (Plausible / GoatCounter). Track résumé downloads &amp; contact clicks as goals.</p></div>
+
+    </div>
+
+  </section>
+
+ 
+
+  <!-- 08 SUCCESS -->
+
+  <section id="success">
+
+    <span class="sec-num">08 / SUCCESS &amp; SCOPE</span>
+
+    <h2>How we know it worked — and what's out.</h2>
+
+    <h4>Success signals</h4>
+
+    <ul class="clean">
+
+      <li>A visitor can state his "one thing" (legacy → clean architecture) after one scroll.</li>
+
+      <li>It reads as built-by-a-person, not generated — the Beyond section earns a smile.</li>
+
+      <li>Résumé downloads &amp; contact clicks are the primary conversions.</li>
+
+      <li>Loads fast and feels alive on a mid-range Android.</li>
+
+    </ul>
+
+    <h4>Out of scope (v1)</h4>
+
+    <ul class="clean">
+
+      <li>Blog / CMS, multi-language, dark/light toggle beyond the 4 directions, contact-form backend (mailto is fine for v1), live GitHub API calls.</li>
+
+    </ul>
+
+    <h4>Open questions for Himanshu</h4>
+
+    <ul class="clean">
+
+      <li>Final hero headline — the bold <em>"afraid to change"</em> line, or the literal north-star line?</li>
+
+      <li>Any project metrics we can quote (latency cut %, coverage %, users)? Numbers add weight.</li>
+
+      <li>OK to keep it photo-free / typographic, or add a candid shot later?</li>
+
+    </ul>
+
+  </section>
+
+ 
+
+  <footer>
+
+    <div class="big">Next: the working prototype.</div>
+
+    <p class="lead" style="margin-bottom:26px;">This spec is the contract. I'll now build the live, interactive version — all six movements, the chaos→order motion, and the four switchable directions in a Tweaks panel — so you can feel it, not just read about it.</p>
+
+    <div class="meta-row">
+
+      <span>STATUS&nbsp; <b style="color:var(--green)">Prototype in progress</b></span>
+
+      <span>FORMAT&nbsp; <b>Interactive HTML</b></span>
+
+    </div>
+
+  </footer>
+
+ 
+
+</div>
+
+ 
+
+<script>
+
+  // scroll progress bar
+
+  const bar = document.getElementById('bar');
+
+  const onScroll = () => {
+
+    const h = document.documentElement;
+
+    const p = h.scrollTop / (h.scrollHeight - h.clientHeight);
+
+    bar.style.width = (p * 100) + '%';
+
+  };
+
+  document.addEventListener('scroll', onScroll, {passive:true});
+
+  onScroll();
+
+</script>
+
+</body>
+
+</html>
