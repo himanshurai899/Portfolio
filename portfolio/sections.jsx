@@ -1,4 +1,4 @@
-/* sections.jsx — all portfolio sections. Exports to window. */
+/* sections.jsx: all portfolio sections. Exports to window. */
 
 const { useState: useS, useEffect: useE, useRef: useR } = React;
 
@@ -138,7 +138,7 @@ function Hero({ level, headline }) {
 
           <span className="blink"></span>
 
-          <span>currently → Lead SE at Persistent Systems · SaaS modernization</span>
+          <span>currently → Lead SE at Persistent Systems · agentic SDLC + loyalty platform</span>
 
         </div>
 
@@ -148,7 +148,7 @@ function Hero({ level, headline }) {
 
         </h1>
 
-        <p className="sub">lead software engineer<span className="sep">/</span>6+ years<span className="sep">/</span>vadodara, india</p>
+        <p className="sub">forward deployed software engineer<span className="sep">/</span>7+ years<span className="sep">/</span>vadodara, india</p>
 
         <div className="cta">
 
@@ -185,28 +185,31 @@ function About() {
         <div className="about-grid">
 
           <p className="lede reveal">
-            For six years I've done one thing: take enterprise software that can't keep up and
-            reshape it into something<span className="hl"> scalable, cloud-native,</span> and
-            <em> built to last.</em>
+            For seven years I've done one thing: start where the customer's problem lives and
+            ship something<span className="hl"> scalable, cloud-native,</span> and
+            <em> running in production.</em>
           </p>
 
           <div className="about-right">
 
             <p className="reveal d1 about-body">
-              Currently leading platform modernization at Persistent Systems — turning legacy systems
-              into multi-tenant SaaS with cloud-first architecture and hands-on technical mentorship.
-              Before that, three years at MRI Software building DSLs with ANTLR, an NL-to-SQL AI engine
-              on LangGraph, and secure three-tier .NET architectures. I use AI as a force multiplier:
-              GitHub Copilot and <em className="about-body-em">Claude Code</em> in every workflow,
-              agentic tooling that makes the whole team faster. Away from the keyboard: badminton,
-              PS5, 90s Hindi music.
+              I work as a forward deployed engineer at Persistent Systems: close to client stakeholders,
+              turning their requirements into architecture and production code. On a client's loyalty
+              platform (Node.js, GraphQL, Vue.js, Neo4j, GCP) I built AI agents that take Azure DevOps
+              work items all the way to release-ready code, with model routing and reusable skill files.
+              Feature planning went from 2-3 weeks of walkthrough calls to a single day, and the team
+              adopted it. I'm also moving legacy platforms to multi-tenant SaaS on Azure. Before that,
+              three years at MRI Software (promoted to SE III) building DSLs with ANTLR, an NL-to-SQL
+              engine on LangGraph, and secure three-tier .NET systems. <em className="about-body-em">Claude</em>,
+              MCP and GitHub Copilot sit in every workflow. Away from the keyboard: badminton, PS5,
+              90s Hindi music.
             </p>
 
             <div className="about-meta reveal d2">
-              <div><span className="k">Experience</span><b>6+ years</b></div>
-              <div><span className="k">Current</span><b>Lead SE</b></div>
+              <div><span className="k">Experience</span><b>7+ years</b></div>
+              <div><span className="k">Role</span><b>Forward Deployed SE</b></div>
               <div><span className="k">Based in</span><b>Vadodara</b></div>
-              <div><span className="k">Focus</span><b>.NET · AI · Cloud</b></div>
+              <div><span className="k">Focus</span><b>Agentic AI · .NET · Node</b></div>
             </div>
 
           </div>
@@ -227,35 +230,37 @@ function About() {
 
 const ROLES = [
 
-  { when:'May 2026 — Present', role:'Lead Software Engineer', co:'Persistent Systems · Vadodara',
+  { when:'May 2026 – Present', role:'Lead Software Engineer', co:'Persistent Systems · Vadodara · forward deployed',
 
     bullets:[
 
-      <span><b>Leading legacy-to-SaaS modernization</b> — technical design and hands-on engineering for multi-tenant, cloud-first enterprise platforms.</span>,
+      <span><b>Built AI agents that take Azure DevOps work items to production-ready code</b> across the full SDLC, using model routing and reusable agent skill files.</span>,
 
-      <span>Driving <b>AI-assisted development</b> with GitHub Copilot and Claude Code; embedding agentic workflows into the team's daily engineering loop.</span>,
+      <span>Cut feature planning from <b>2-3 weeks of walkthrough calls to a single day</b>; the client's product team adopted the approach.</span>,
 
-      <span>Architecture reviews, code standards, and <b>technical mentorship</b> — building reliable, scalable solutions on Azure cloud-native infrastructure.</span>,
+      <span>Developing microservices for a client's <b>loyalty program platform</b> on Node.js, GraphQL, Vue.js, MySQL and Neo4j, deployed on GCP.</span>,
+
+      <span>Leading the move of legacy platforms to <b>multi-tenant SaaS on Azure</b> (15 tenants); running technical discovery with client stakeholders and mentoring 5 engineers.</span>,
 
     ]},
 
-  { when:'Feb 2026 — Apr 2026', role:'Software Engineer III', co:'MRI Software · Vadodara',
+  { when:'Jan 2026 – Apr 2026', role:'Software Engineer III', co:'MRI Software · Vadodara · promoted',
 
     bullets:[
 
       <span><b>Built and optimized REST APIs</b> used by enterprise property management applications on ASP.NET Core and C#.</span>,
 
-      <span>Implemented <b>CI/CD pipelines with Azure DevOps</b> — automated build, test and deployment; improved delivery efficiency through Git workflows.</span>,
+      <span>Implemented <b>CI/CD pipelines with Azure DevOps</b>: automated build, test and deployment, and faster delivery through Git workflows.</span>,
 
-      <span>Adopted <b>GitHub MCP and GitHub Copilot</b> to accelerate development and drive AI-assisted engineering practices across the team.</span>,
+      <span>Integrated <b>GitHub MCP and GitHub Copilot</b> into the team's development workflow to drive AI-assisted engineering.</span>,
 
     ]},
 
-  { when:'Apr 2023 — Feb 2026', role:'Software Engineer II', co:'MRI Software · Vadodara',
+  { when:'Apr 2023 – Dec 2025', role:'Software Engineer II', co:'MRI Software · Vadodara',
 
     bullets:[
 
-      <span><b>Built a DSL platform with ANTLR</b> — .NET libraries, APIs and an Angular UI that let business teams author logic themselves.</span>,
+      <span><b>Built a DSL platform with ANTLR</b>: .NET libraries, APIs and an Angular UI that let business teams author logic themselves.</span>,
 
       <span>Shipped <b>AI solutions</b>: an NL-to-SQL engine (LangGraph/LangChain) and an intent-classifying chatbot over SQL + docs.</span>,
 
@@ -263,7 +268,7 @@ const ROLES = [
 
     ]},
 
-  { when:'Oct 2021 — Apr 2023', role:'Software Engineer', co:'Helios Solutions · Vadodara',
+  { when:'Oct 2021 – Apr 2023', role:'Software Engineer', co:'Helios Solutions · Vadodara',
 
     bullets:[
 
@@ -275,7 +280,7 @@ const ROLES = [
 
     ]},
 
-  { when:'Aug 2020 — Oct 2021', role:'.NET Developer', co:'Luxsh Technologies · Vadodara',
+  { when:'Aug 2020 – Oct 2021', role:'.NET Developer', co:'Luxsh Technologies · Vadodara',
 
     bullets:[
 
@@ -305,7 +310,7 @@ function Work() {
 
           <p className="kicker"><span className="idx">02</span> The climb</p>
 
-          <h2>From writing features to <em>leading the platform.</em></h2>
+          <h2>From writing features to <em>deploying with the customer.</em></h2>
 
         </div>
 
@@ -347,43 +352,63 @@ function Work() {
 
 const PROJECTS = [
 
-  { idx:'01', featured:true, flag:'Lead project · AI',
+  { idx:'01', featured:true, flag:'Lead project · Agentic AI',
+
+    title:'AI SDLC Agents: Azure DevOps to Production',
+
+    what:'work item in, release-ready code out',
+
+    why:<span>A set of <b>AI agents</b> that pick up Azure DevOps work items and carry them through the full SDLC to <b>production-quality code</b>. <b>Model routing</b> sends each step to the right model, and reusable <b>agent skill files</b> give every feature the same product context. Feature planning dropped from <b>2-3 weeks of walkthrough calls to a single day</b>, and the client's product team adopted it as their way of working.</span>,
+
+    chips:[['Claude',1],['MCP',1],['Model routing',1],['Agent skill files',1],['Azure DevOps',0],['Node.js',0]] },
+
+  { idx:'02', flag:'Client product · Microservices',
+
+    title:'Loyalty Program Platform',
+
+    what:'a client loyalty product, built as microservices',
+
+    why:<span>Microservices for a client's <b>loyalty program</b> product: <b>Node.js and GraphQL</b> services, a <b>Vue.js</b> front end, <b>MySQL</b> for transactions and <b>Neo4j</b> for relationship data, all running on <b>Google Cloud Platform</b>.</span>,
+
+    chips:[['Node.js',0],['GraphQL',0],['Vue.js',0],['MySQL',0],['Neo4j',0],['GCP',0]] },
+
+  { idx:'03', flag:'AI',
 
     title:'NL-to-SQL Engine & Agentic Chatbot',
 
     what:'plain English → SQL, no query knowledge required',
 
-    why:<span>An <b>agent-based system</b> that classifies a user's intent, then either generates SQL against the database or retrieves answers from documentation. Built on <b>LangGraph</b> for orchestration and <b>LangChain</b> for the retrieval and tool layer — turning a database into something you can just talk to.</span>,
+    why:<span>An <b>agent-based system</b> that classifies a user's intent, then either generates SQL against the database or retrieves answers from documentation. Built on <b>LangGraph</b> for orchestration and <b>LangChain</b> for the retrieval and tool layer, turning a database into something you can just talk to.</span>,
 
     chips:[['LangGraph',1],['LangChain',1],['RAG',1],['Python',0],['.NET',0],['SQL',0]] },
 
-  { idx:'02', flag:'Platform · DSL',
+  { idx:'04', flag:'Platform · DSL',
 
     title:'Domain-Specific Language Platform',
 
     what:'a language so business users can author logic',
 
-    why:<span>Designed and implemented a <b>proprietary DSL with ANTLR</b>, then delivered the whole toolchain around it: .NET libraries, RESTful APIs and an Angular authoring UI — with high test coverage and Azure DevOps CI/CD. Complex business rules became something non-engineers could write and own.</span>,
+    why:<span>Designed and implemented a <b>proprietary DSL with ANTLR</b>, then delivered the whole toolchain around it: .NET libraries, RESTful APIs and an Angular authoring UI, with high test coverage and Azure DevOps CI/CD. Complex business rules became something non-engineers could write and own.</span>,
 
     chips:[['ANTLR',0],['.NET Core',0],['Angular',0],['Azure DevOps',0],['REST',0]] },
 
-  { idx:'03', flag:'Modernization',
+  { idx:'05', flag:'Modernization',
 
     title:'Property Management Modernization',
 
     what:'legacy monolith → clean three-tier architecture',
 
-    why:<span>The thesis, literally. Migrated a legacy property-management system to a <b>three-tier .NET Core architecture</b> with an Angular front end — improving security posture, scalability and the day-to-day experience for the people who live in it.</span>,
+    why:<span>The thesis, literally. Migrated a legacy property-management system to a <b>three-tier .NET Core architecture</b> with an Angular front end, improving security posture, scalability and the day-to-day experience for the people who live in it.</span>,
 
     chips:[['.NET Core',0],['Angular',0],['MSSQL',0],['Three-tier',0]] },
 
-  { idx:'04', flag:'Interactive',
+  { idx:'06', flag:'Interactive',
 
     title:'3D Canvas Customizer',
 
     what:'a visual product customizer in the browser',
 
-    why:<span>A domain-independent customizer built with <b>FabricJS &amp; ThreeJS</b> — letting users design and personalize products on an interactive 2D/3D canvas. The playful, visual counterpart to the backend-heavy work.</span>,
+    why:<span>A domain-independent customizer built with <b>FabricJS &amp; ThreeJS</b>, letting users design and personalize products on an interactive 2D/3D canvas. The playful, visual counterpart to the backend-heavy work.</span>,
 
     chips:[['ThreeJS',0],['FabricJS',0],['KnockoutJS',0],['MVC',0]] },
 
@@ -397,7 +422,7 @@ const OSS = [
 
   { nm:'SignalR Realtime Chat', ds:'Real-time chat & notifications in ASP.NET Core with SignalR.', lg:'C#' },
 
-  { nm:'Remotely — Systems Mgmt', ds:'.NET Core WebAPI + EF repository pattern, charts & calendars.', lg:'C#' },
+  { nm:'Remotely: Systems Mgmt', ds:'.NET Core WebAPI + EF repository pattern, charts & calendars.', lg:'C#' },
 
 ];
 
@@ -489,19 +514,45 @@ function Projects({ level }) {
 
 const CERTS = [
 
+  { title:'Microsoft Certified: Azure AI Fundamentals (AI-901)', by:'Microsoft', date:'Sep 2026' },
+
+  { title:'Claude Certified Developer: Foundations', by:'Anthropic', date:'Aug 2026' },
+
+  { title:'.NET Backend with AI Competency (Level 2)', by:'Persistent Systems', date:'Aug 2026' },
+
+  { title:'GenAI Foundation', by:'Persistent Systems', date:'Aug 2026' },
+
+  { title:'Cloud Computing Fundamentals', by:'Udemy', date:'Aug 2026' },
+
+  { title:'GitHub Copilot (GH-300)', by:'Microsoft', date:'Jul 2026' },
+
+  { title:'Claude 101 · Claude Code 101 · Intro to Claude Cowork · AI Fluency', by:'Anthropic', date:'May 2026' },
+
   { title:'Claude Code in Action', by:'Anthropic', date:'Mar 2026' },
 
   { title:'Fundamentals of DevOps using Azure DevOps', by:'Udemy', date:'Mar 2026' },
 
-  { title:'GitHub Copilot — Beginner to Pro', by:'Udemy', date:'Mar 2026' },
+  { title:'GitHub Copilot: Beginner to Pro', by:'Udemy', date:'Mar 2026' },
 
   { title:'Harnessing Generative AI & Agentic AI in ServiceNow', by:'Udemy', date:'Mar 2026' },
 
   { title:'Minimal API with .NET Core (.NET 7)', by:'Udemy', date:'Nov 2023' },
 
-  { title:'Blazor — The Complete Guide [.NET 9]', by:'Udemy', date:'Jan 2023' },
+  { title:'Blazor: The Complete Guide [.NET 9]', by:'Udemy', date:'Jan 2023' },
 
   { title:'REST API Design, Development & Management', by:'Udemy', date:'Jan 2023' },
+
+];
+
+const AWARDS = [
+
+  { title:'First Runner Up, Databricks Hackathon', by:'Databricks', date:'2026' },
+
+  { title:'Winner, AI Impactathon', by:'Persistent Systems', date:'2026' },
+
+  { title:'Bravo Individual Award (Kinetic AI project)', by:'Persistent Systems', date:'2026' },
+
+  { title:'3rd Prize, GitHub Copilot Hackathon', by:'Microsoft', date:'2026' },
 
 ];
 
@@ -509,13 +560,13 @@ const CERTS = [
 
 const STACK = [
 
-  { h:'Backend', items:['.NET Core','C#','ASP.NET','Web API','Blazor','EF Core','SignalR','ANTLR','Microservices'] },
+  { h:'Backend', items:['.NET Core','C#','ASP.NET','Web API','Node.js','GraphQL','Blazor','EF Core','SignalR','ANTLR','Microservices'] },
 
-  { h:'Frontend', items:['Angular','TypeScript','React','SCSS','Bootstrap','Knockout.js'] },
+  { h:'Frontend', items:['Angular','Vue.js','TypeScript','React','SCSS','Bootstrap','Knockout.js'] },
 
-  { h:'Cloud & DevOps', items:['Azure','App Services','Functions','Key Vault','Azure DevOps','CI/CD','GitHub Actions'] },
+  { h:'Cloud & DevOps', items:['Azure','GCP','App Services','Functions','Key Vault','Azure DevOps','CI/CD','GitHub Actions','Docker'] },
 
-  { h:'Data & Security', items:['MSSQL','MySQL','Oracle','BigQuery','OAuth 2.0','JWT'] },
+  { h:'Data & Security', items:['MSSQL','MySQL','Neo4j','Oracle','BigQuery','Databricks','OAuth 2.0','JWT'] },
 
 ];
 
@@ -533,7 +584,7 @@ function Stack() {
 
           <p className="kicker"><span className="idx">04</span> The toolkit</p>
 
-          <h2>Deep in the Microsoft stack — <em>pointed at AI.</em></h2>
+          <h2>.NET roots, Node.js reach, <em>pointed at AI.</em></h2>
 
         </div>
 
@@ -541,11 +592,11 @@ function Stack() {
 
           <div className="stack-card ai reveal">
 
-            <h4><span>◆ AI &amp; Tooling — where I'm investing now</span><span>focus</span></h4>
+            <h4><span>◆ AI &amp; Tooling: where I'm investing now</span><span>focus</span></h4>
 
             <div className="items">
 
-              {['LangGraph','LangChain','RAG','Agentic workflows','GitHub Copilot','Claude Code','NL-to-SQL','Playwright','ReqNroll'].map((x,i)=>
+              {['Claude API','Claude Code','MCP','SDLC agents','Model routing','Agent skill files','LangGraph','LangChain','RAG','Agentic workflows','GitHub Copilot','NL-to-SQL','Playwright','ReqNroll'].map((x,i)=>
 
                 <span key={i} className="chip ai">{x}</span>)}
 
@@ -574,6 +625,28 @@ function Stack() {
           <div className="cert-grid">
 
             {CERTS.map((c,i)=>(
+
+              <div className="cert" key={i}>
+
+                <div className="cert-title">{c.title}</div>
+
+                <div className="cert-meta"><span className="cert-by">{c.by}</span><span className="cert-date">{c.date}</span></div>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        </div>
+
+        <div className="certs-strip reveal">
+
+          <p className="kicker"><span className="idx">↳</span> Recognition</p>
+
+          <div className="cert-grid">
+
+            {AWARDS.map((c,i)=>(
 
               <div className="cert" key={i}>
 
@@ -629,7 +702,7 @@ function Beyond() {
 
               <div className="ft serif">Learning, on loop</div>
 
-              <div className="fd">Right now it's everything AI — LangGraph, LangChain, RAG, agents. Next month it'll be something else. The curiosity is the constant.</div>
+              <div className="fd">Right now it's everything AI: LangGraph, LangChain, RAG, agents. Next month it'll be something else. The curiosity is the constant.</div>
 
               <div className="reveal-line mono">$ git pull origin curiosity --rebase</div>
 
@@ -665,7 +738,7 @@ function Beyond() {
 
               <div className="ft serif">Gaming</div>
 
-              <div className="fd">PS5, PC and mobile — campaigns, multiplayer, the lot.</div>
+              <div className="fd">PS5, PC and mobile: campaigns, multiplayer, the lot.</div>
 
               <div className="reveal-line mono">// 3 platforms, 0 regrets</div>
 
@@ -683,7 +756,7 @@ function Beyond() {
 
               <div className="ft serif">90s Hindi music</div>
 
-              <div className="fd">From the golden-era classics to devotional tracks — that's the soundtrack to the deep work.</div>
+              <div className="fd">From the golden-era classics to devotional tracks, that's the soundtrack to the deep work.</div>
 
               <div className="np"><div className="bars"><span></span><span></span><span></span><span></span><span></span></div><span className="np-label mono">now playing · 90s mix</span></div>
 
@@ -743,7 +816,7 @@ function Contact({ level }) {
 
         <p className="reveal d2 contact-sub">
 
-          I'm always up for a conversation about clean architecture, modernization, or building something with AI.
+          I'm always up for a conversation about forward deployed engineering, agentic AI in the SDLC, or modernizing a platform that needs to move faster.
 
         </p>
 
@@ -755,13 +828,13 @@ function Contact({ level }) {
 
           <a className="btn ghost" href="https://github.com/himanshurai899" target="_blank" rel="noopener" data-magnetic data-cursor="ring">GitHub</a>
 
-          <a className="btn ghost" href="uploads/Himanshu_Rai_CV.pdf" target="_blank" data-magnetic data-cursor="ring">Résumé ↓</a>
+          <a className="btn ghost" href="uploads/Himanshu_Rai_CV_21_12_2026.pdf" target="_blank" data-magnetic data-cursor="ring">Résumé ↓</a>
 
         </div>
 
         <div className="foot">
 
-          <span>© 2026 Himanshu Rai — built, not generated.</span>
+          <span>© 2026 Himanshu Rai. Built, not generated.</span>
 
           <span>Vadodara, Gujarat, India · +91 94081 01002</span>
 
