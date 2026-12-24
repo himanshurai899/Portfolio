@@ -446,6 +446,271 @@ function Ludo() {
   );
 }
 
+/* ============================ MINESWEEPER ============================ */
+// First click is always safe (mines are placed after it, away from it). Right-click or
+// long-press flags; on touch there's also a flag-mode toggle. Click a number to chord.
+
+const MS_LEVELS = { easy: { w: 9, h: 9, m: 10 }, medium: { w: 14, h: 14, m: 30 } };
+
+function Minesweeper() {
+  const [lvl, setLvl] = gS('easy');
+  const { w, h, m } = MS_LEVELS[lvl];
+  const fresh = () => ({ cells: Array.from({ length: w * h }, () => ({ mine: false, open: false, flag: false, n: 0 })), started: false, over: null, boom: -1, t0: 0 });
+  const [g, setG] = gS(fresh);
+  const [now, setNow] = gS(Date.now());
+  const [flagMode, setFlagMode] = gS(false);
+  const [best, setBest] = gS(() => { try { return JSON.parse(localStorage.getItem('hr_ms_best') || '{}'); } catch (e) { return {}; } });
+  const press = gR(null);
+
+  gE(() => { setG(fresh()); }, [lvl]);
+  gE(() => { if (!g.started || g.over) return; const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, [g.started, g.over]);
+
+  const around = (i) => {
+    const x = i % w, y = Math.floor(i / w), r = [];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = x + dx, ny = y + dy;
+      if ((dx || dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) r.push(ny * w + nx);
+    }
+    return r;
+  };
+
+  const openFrom = (s, cells, starts) => {
+    const stack = [...starts];
+    while (stack.length) {
+      const i = stack.pop(), c = cells[i];
+      if (c.open || c.flag) continue;
+      c.open = true;
+      if (c.mine) return { ...s, cells: cells.map((k) => (k.mine ? { ...k, open: true } : k)), over: 'lost', boom: i };
+      if (c.n === 0) around(i).forEach((j) => stack.push(j));
+    }
+    if (cells.every((c) => c.mine || c.open)) {
+      const secs = Math.round((Date.now() - s.t0) / 1000);
+      if (!best[lvl] || secs < best[lvl]) { const b = { ...best, [lvl]: secs }; setBest(b); try { localStorage.setItem('hr_ms_best', JSON.stringify(b)); } catch (e) {} }
+      return { ...s, cells: cells.map((k) => (k.mine ? { ...k, flag: true } : k)), over: 'won', t1: Date.now() };
+    }
+    return { ...s, cells };
+  };
+
+  const reveal = (i) => setG((s) => {
+    if (s.over || s.cells[i].open || s.cells[i].flag) return s;
+    let cells = s.cells.map((c) => ({ ...c })), next = s;
+    if (!s.started) {                                                   // place mines now, away from the first click
+      const banned = new Set([i, ...around(i)]);
+      const spots = cells.map((_, k) => k).filter((k) => !banned.has(k));
+      for (let k = 0; k < m; k++) { const j = k + Math.floor(Math.random() * (spots.length - k)); [spots[k], spots[j]] = [spots[j], spots[k]]; cells[spots[k]].mine = true; }
+      cells.forEach((c, k) => { c.n = around(k).filter((j) => cells[j].mine).length; });
+      next = { ...s, started: true, t0: Date.now() };
+      setNow(Date.now());
+    }
+    return openFrom(next, cells, [i]);
+  });
+
+  const chord = (i) => setG((s) => {
+    const c = s.cells[i];
+    if (s.over || !c.open || !c.n) return s;
+    const nb = around(i);
+    if (nb.filter((j) => s.cells[j].flag).length !== c.n) return s;
+    return openFrom(s, s.cells.map((k) => ({ ...k })), nb.filter((j) => !s.cells[j].flag && !s.cells[j].open));
+  });
+
+  const flag = (i) => setG((s) => {
+    if (s.over || s.cells[i].open) return s;
+    const cells = [...s.cells]; cells[i] = { ...cells[i], flag: !cells[i].flag };
+    return { ...s, cells };
+  });
+
+  const act = (i) => { if (press.current === 'flagged') { press.current = null; return; } if (flagMode) flag(i); else if (g.cells[i].open) chord(i); else reveal(i); };
+  const onTouchStart = (i) => { press.current = setTimeout(() => { flag(i); press.current = 'flagged'; if (navigator.vibrate) navigator.vibrate(15); }, 420); };
+  const onTouchEnd = () => { if (typeof press.current === 'number') { clearTimeout(press.current); press.current = null; } };
+
+  const flags = g.cells.filter((c) => c.flag).length;
+  const secs = g.started ? Math.round(((g.over ? g.t1 || now : now) - g.t0) / 1000) : 0;
+
+  return (
+    <div className="gm-game">
+      <div className="gm-row">
+        {Object.keys(MS_LEVELS).map((k) => (
+          <button key={k} type="button" className={'md-btn' + (lvl === k ? ' primary' : '')} onClick={() => setLvl(k)}>{k} {MS_LEVELS[k].w}×{MS_LEVELS[k].h}</button>
+        ))}
+        <button type="button" className={'md-btn' + (flagMode ? ' primary' : '')} aria-pressed={flagMode} onClick={() => setFlagMode((f) => !f)}>⚑ flag mode</button>
+      </div>
+      <div className="gm-stats mono">
+        <span>mines <b>{m - flags}</b></span><span>time <b>{secs}s</b></span>
+        {best[lvl] && <span>best <b>{best[lvl]}s</b></span>}
+        <span className="gm-dim">right-click / long-press to flag · click a number to chord</span>
+      </div>
+      <div className="ms-grid" style={{ '--w': w }} role="grid" aria-label={`Minesweeper ${w} by ${h}`} onContextMenu={(e) => e.preventDefault()}>
+        {g.cells.map((c, i) => (
+          <button key={i} type="button" role="gridcell"
+            className={'ms-c' + (c.open ? ' open' : '') + (c.open && c.mine ? ' mine' : '') + (i === g.boom ? ' boom' : '') + (c.open && !c.mine && c.n ? ' n' + c.n : '')}
+            aria-label={c.open ? (c.mine ? 'mine' : c.n ? String(c.n) : 'empty') : c.flag ? 'flagged' : 'hidden'}
+            onClick={() => act(i)} onContextMenu={(e) => { e.preventDefault(); flag(i); }}
+            onTouchStart={() => onTouchStart(i)} onTouchEnd={onTouchEnd} onTouchMove={onTouchEnd}>
+            {c.open ? (c.mine ? '✹' : c.n || '') : c.flag ? '⚑' : ''}
+          </button>
+        ))}
+      </div>
+      <div className="gm-row">
+        <span className="gm-msg" aria-live="polite">{g.over === 'won' ? `Cleared in ${secs}s! 🎉` : g.over === 'lost' ? 'Boom. Try again?' : g.started ? '' : 'Click any square to start. The first click is always safe.'}</span>
+        <button type="button" className="md-btn" onClick={() => setG(fresh())}>New game</button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================= SOLITAIRE ============================= */
+// Klondike, draw one, unlimited passes. Click a card to pick it up, click where it should go.
+// Double-click sends a card to the foundations. Undo keeps every move.
+
+const SUITS = ['♠', '♥', '♦', '♣'];
+const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const isRed = (c) => c.s === 1 || c.s === 2;
+
+function solDeal() {
+  const deck = [];
+  for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) deck.push({ s, r, up: false });
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  const tab = Array.from({ length: 7 }, (_, c) => deck.splice(0, c + 1).map((k, i) => ({ ...k, up: i === c })));
+  return { stock: deck, waste: [], found: [[], [], [], []], tab, moves: 0 };
+}
+const solClone = (s) => ({ stock: [...s.stock], waste: [...s.waste], found: s.found.map((p) => [...p]), tab: s.tab.map((p) => p.map((c) => ({ ...c }))), moves: s.moves });
+const canFound = (c, pile) => (pile.length ? pile[pile.length - 1].s === c.s && c.r === pile[pile.length - 1].r + 1 : c.r === 1);
+const canTab = (c, pile) => (pile.length ? pile[pile.length - 1].up && isRed(pile[pile.length - 1]) !== isRed(c) && c.r === pile[pile.length - 1].r - 1 : c.r === 13);
+
+// Picks up the cards a selection refers to: { from: 'waste' } | { from: 'tab', col, idx } | { from: 'found', f }
+function solTake(s, sel) {
+  if (sel.from === 'waste') return s.waste.length ? [s.waste[s.waste.length - 1]] : [];
+  if (sel.from === 'found') return s.found[sel.f].length ? [s.found[sel.f][s.found[sel.f].length - 1]] : [];
+  const pile = s.tab[sel.col];
+  return pile[sel.idx] && pile[sel.idx].up ? pile.slice(sel.idx) : [];
+}
+// Returns the new state, or null when the move isn't legal. to: { to: 'tab', col } | { to: 'found', f }
+function solMove(s, sel, to) {
+  const cards = solTake(s, sel);
+  if (!cards.length) return null;
+  if (to.to === 'found' && (cards.length !== 1 || !canFound(cards[0], s.found[to.f]))) return null;
+  if (to.to === 'tab' && (!canTab(cards[0], s.tab[to.col]) || (sel.from === 'tab' && sel.col === to.col))) return null;
+  const n = solClone(s);
+  if (sel.from === 'waste') n.waste.pop();
+  else if (sel.from === 'found') n.found[sel.f].pop();
+  else { n.tab[sel.col].splice(sel.idx); const p = n.tab[sel.col]; if (p.length && !p[p.length - 1].up) p[p.length - 1].up = true; }
+  if (to.to === 'found') n.found[to.f].push({ ...cards[0] }); else n.tab[to.col].push(...cards.map((c) => ({ ...c })));
+  n.moves += 1;
+  return n;
+}
+const solToFoundation = (s, sel) => { for (let f = 0; f < 4; f++) { const n = solMove(s, sel, { to: 'found', f }); if (n) return n; } return null; };
+
+function Card({ c, selected, onClick, onDoubleClick, style }) {
+  if (!c.up) return <div className="sol-card down" style={style} aria-hidden="true" />;
+  return (
+    <button type="button" className={'sol-card up' + (isRed(c) ? ' red' : '') + (selected ? ' sel' : '')} style={style}
+      onClick={onClick} onDoubleClick={onDoubleClick} aria-label={`${RANKS[c.r]} of ${['spades', 'hearts', 'diamonds', 'clubs'][c.s]}`} aria-pressed={!!selected}>
+      <span className="sol-corner">{RANKS[c.r]}<br />{SUITS[c.s]}</span>
+      <span className="sol-pip">{SUITS[c.s]}</span>
+    </button>
+  );
+}
+
+function Solitaire() {
+  const [s, setS] = gS(solDeal);
+  const [hist, setHist] = gS([]);
+  const [sel, setSel] = gS(null);
+  const [cw, setCw] = gS(72);
+  const board = gR(null);
+
+  gE(() => {                                                           // card width follows the board width
+    const fit = () => { if (board.current) setCw(Math.min(84, Math.floor((board.current.clientWidth - 6 * 8) / 7))); };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(board.current);
+    return () => ro.disconnect();
+  }, []);
+
+  const commit = (n) => { if (!n) return false; setHist((h) => [...h.slice(-200), s]); setS(n); setSel(null); return true; };
+  const won = s.found.every((p) => p.length === 13);
+  const canAuto = !won && !s.stock.length && !s.waste.length && s.tab.every((p) => p.every((c) => c.up));
+
+  // auto-finish: one card per tick to the foundations
+  const [auto, setAuto] = gS(false);
+  gE(() => {
+    if (!auto) return;
+    const t = setTimeout(() => {
+      let n = null;
+      for (let col = 0; col < 7 && !n; col++) if (s.tab[col].length) n = solToFoundation(s, { from: 'tab', col, idx: s.tab[col].length - 1 });
+      if (n) setS(n); else setAuto(false);
+    }, 70);
+    return () => clearTimeout(t);
+  }, [auto, s]);
+
+  const drawStock = () => {
+    const n = solClone(s);
+    if (n.stock.length) n.waste.push({ ...n.stock.pop(), up: true });
+    else if (n.waste.length) { n.stock = n.waste.reverse().map((c) => ({ ...c, up: false })); n.waste = []; }
+    else return;
+    n.moves += 1;
+    commit(n);
+  };
+
+  // click a card: move the current selection onto it, or pick it up
+  const clickCard = (here, target) => {
+    if (sel && target && commit(solMove(s, sel, target))) return;
+    const same = sel && JSON.stringify(sel) === JSON.stringify(here);
+    setSel(same || !solTake(s, here).length ? null : here);
+  };
+  const clickEmpty = (target) => { if (sel) commit(solMove(s, sel, target)); };
+  const toFound = (here) => commit(solToFoundation(s, here));
+  const isSel = (here) => sel && JSON.stringify(sel) === JSON.stringify(here);
+
+  const ch = Math.round(cw * 1.4);
+  const wasteTop = s.waste[s.waste.length - 1];
+
+  return (
+    <div className="gm-game">
+      <div className="gm-stats mono"><span>moves <b>{s.moves}</b></span><span>stock <b>{s.stock.length}</b></span><span className="gm-dim">click to pick up · click to drop · double-click → foundation</span></div>
+      <div ref={board} className="sol" style={{ '--cw': cw + 'px', '--ch': ch + 'px' }}>
+        <div className="sol-row">
+          <button type="button" className={'sol-slot' + (s.stock.length ? ' stock' : '')} onClick={drawStock} aria-label={s.stock.length ? `Draw a card, ${s.stock.length} left` : 'Recycle the waste pile'}>
+            {s.stock.length ? '' : '↺'}
+          </button>
+          <div className="sol-slot empty">
+            {wasteTop && <Card c={wasteTop} selected={isSel({ from: 'waste' })} onClick={() => clickCard({ from: 'waste' }, null)} onDoubleClick={() => toFound({ from: 'waste' })} />}
+          </div>
+          <div className="sol-gap" />
+          {s.found.map((p, f) => (
+            <div key={f} className="sol-slot empty found" onClick={() => !p.length && clickEmpty({ to: 'found', f })}>
+              {p.length
+                ? <Card c={p[p.length - 1]} selected={isSel({ from: 'found', f })} onClick={() => clickCard({ from: 'found', f }, { to: 'found', f })} />
+                : <span className="sol-ghost">A</span>}
+            </div>
+          ))}
+        </div>
+        <div className="sol-row tab">
+          {s.tab.map((pile, col) => {
+            const ys = [];                                                 // fan: face-down cards overlap more than face-up ones
+            pile.forEach((c, i) => ys.push(i ? ys[i - 1] + (pile[i - 1].up ? Math.round(cw * 0.3) : Math.round(cw * 0.14)) : 0));
+            return (
+              <div key={col} className="sol-col" style={{ height: (ys.length ? ys[ys.length - 1] : 0) + ch }}>
+                {!pile.length && <div className="sol-slot empty" onClick={() => clickEmpty({ to: 'tab', col })}><span className="sol-ghost">K</span></div>}
+                {pile.map((c, idx) => {
+                  const here = { from: 'tab', col, idx };
+                  return <Card key={idx} c={c} style={{ top: ys[idx] }} selected={sel && sel.from === 'tab' && sel.col === col && idx >= sel.idx}
+                    onClick={() => clickCard(here, { to: 'tab', col })}
+                    onDoubleClick={() => idx === pile.length - 1 && toFound(here)} />;
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="gm-row">
+        <span className="gm-msg" aria-live="polite">{won ? `Solved in ${s.moves} moves! 🎉` : sel ? 'Now click where it goes.' : ''}</span>
+        {canAuto && <button type="button" className="md-btn primary" onClick={() => setAuto(true)}>Auto-finish</button>}
+        <button type="button" className="md-btn" disabled={!hist.length} onClick={() => { setS(hist[hist.length - 1]); setHist((h) => h.slice(0, -1)); setSel(null); }}>Undo</button>
+        <button type="button" className="md-btn" onClick={() => { setS(solDeal()); setHist([]); setSel(null); setAuto(false); }}>New deal</button>
+      </div>
+    </div>
+  );
+}
+
 /* ============================ PLAY ONLINE ============================ */
 // Third-party sites, opened in a new tab. Checked reachable 2026-12-24.
 const ONLINE_GAMES = [
@@ -475,6 +740,8 @@ const GAME_TABS = [
   { id: 'snake', label: 'Snake', C: SnakeGame },
   { id: 'snl', label: 'Snakes & Ladders', C: SnakesLadders },
   { id: 'ludo', label: 'Ludo', C: Ludo },
+  { id: 'mines', label: 'Minesweeper', C: Minesweeper },
+  { id: 'solitaire', label: 'Solitaire', C: Solitaire },
   { id: 'online', label: 'Play online', C: PlayOnline },
 ];
 
