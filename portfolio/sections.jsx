@@ -49,13 +49,13 @@ function Monogram() {
 
 
 
-function Nav({ light, onToggleMode, panelOpen, onTogglePanel }) {
+function Nav({ light, onToggleMode, panelOpen, onTogglePanel, onOpenPlayground, onOpenGames }) {
 
   return (
 
     <nav className="nav">
 
-      <a className="mark" href="#hero" aria-label="Himanshu Rai, back to top"><Monogram />himanshu rai</a>
+      <a className="mark" href="#hero" aria-label="Himanshu Rai, back to top"><Monogram /><span className="mark-name">himanshu rai</span></a>
 
       <div className="navright">
 
@@ -72,6 +72,10 @@ function Nav({ light, onToggleMode, panelOpen, onTogglePanel }) {
       </div>
 
       <div className="navtools">
+
+        <button type="button" className="navbtn" onClick={onOpenPlayground} aria-haspopup="dialog" title="JS playground ( ` )">js</button>
+
+        <button type="button" className="navbtn" onClick={onOpenGames} aria-haspopup="dialog">games</button>
 
         <button type="button" className="navbtn icon" onClick={onToggleMode}
           aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'} aria-pressed={light}>

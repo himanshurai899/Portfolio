@@ -60,6 +60,20 @@ function App() {
 
   const [panelOpen, setPanelOpen] = uS(false);
 
+  const [modal, setModal] = uS(null);   // null | 'playground' | 'games'
+
+  // ` toggles the JS playground (not while typing in a field)
+  uE(() => {
+    const onKey = (e) => {
+      if (e.key !== '`' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      e.preventDefault();
+      setModal((m) => (m === 'playground' ? null : 'playground'));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const isLight = t.direction === LIGHT_DIRECTION;
 
   // Light -> paper; dark -> the dark theme the visitor last used (default noir).
@@ -121,7 +135,12 @@ function App() {
       {t.cursor && <Cursor />}
 
       <Nav light={isLight} onToggleMode={toggleMode}
-        panelOpen={panelOpen} onTogglePanel={() => setPanelOpen((o) => !o)} />
+        panelOpen={panelOpen} onTogglePanel={() => setPanelOpen((o) => !o)}
+        onOpenPlayground={() => setModal('playground')} onOpenGames={() => setModal('games')} />
+
+      {modal === 'playground' && <Playground onClose={() => setModal(null)} />}
+
+      {modal === 'games' && <Games onClose={() => setModal(null)} />}
 
       <Rail />
 

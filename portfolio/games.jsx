@@ -1,0 +1,497 @@
+/* games.jsx: the Games modal (Snake, Snakes & Ladders, Ludo, play-online links). Exports to window.
+   All three games are original implementations of traditional / genre games:
+   own board layouts, own art, simple computer opponents. Theme colours come from CSS vars. */
+
+const { useState: gS, useEffect: gE, useRef: gR } = React;
+
+const rollDie = () => 1 + Math.floor(Math.random() * 6);
+const DIE_FACE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/* =============================== SNAKE =============================== */
+
+const SN_N = 20;                       // grid cells per side
+const SN_START_MS = 140, SN_MIN_MS = 60;
+
+function SnakeGame() {
+  const cv = gR(null), st = gR(null), touch = gR(null);
+  const [score, setScore] = gS(0);
+  const [best, setBest] = gS(() => { try { return +localStorage.getItem('hr_snake_best') || 0; } catch (e) { return 0; } });
+  const [status, setStatus] = gS('ready');   // ready | playing | paused | over
+
+  const freeCell = (snake) => {
+    for (;;) {
+      const c = { x: Math.floor(Math.random() * SN_N), y: Math.floor(Math.random() * SN_N) };
+      if (!snake.some((p) => p.x === c.x && p.y === c.y)) return c;
+    }
+  };
+  const reset = () => {
+    const snake = [{ x: 8, y: 10 }, { x: 7, y: 10 }, { x: 6, y: 10 }];
+    st.current = { snake, dir: { x: 1, y: 0 }, queue: [], food: freeCell(snake), ms: SN_START_MS, score: 0 };
+    setScore(0);
+  };
+
+  const draw = () => {
+    const c = cv.current; if (!c || !st.current) return;
+    const ctx = c.getContext('2d'), W = c.width, s = W / SN_N, { snake, food } = st.current;
+    ctx.fillStyle = cssVar('--bg2'); ctx.fillRect(0, 0, W, W);
+    ctx.strokeStyle = cssVar('--line-soft'); ctx.lineWidth = 1;
+    for (let i = 1; i < SN_N; i++) { ctx.beginPath(); ctx.moveTo(i * s, 0); ctx.lineTo(i * s, W); ctx.moveTo(0, i * s); ctx.lineTo(W, i * s); ctx.stroke(); }
+    ctx.fillStyle = cssVar('--accent');                               // food
+    ctx.beginPath(); ctx.arc((food.x + 0.5) * s, (food.y + 0.5) * s, s * 0.32, 0, Math.PI * 2); ctx.fill();
+    const body = cssVar('--green'), ink = cssVar('--ink');
+    snake.forEach((p, i) => {                                         // snake: head brighter, tail fades
+      ctx.globalAlpha = i === 0 ? 1 : Math.max(0.35, 1 - i / (snake.length + 6));
+      ctx.fillStyle = i === 0 ? ink : body;
+      const pad = i === 0 ? s * 0.06 : s * 0.12;
+      ctx.beginPath(); ctx.roundRect(p.x * s + pad, p.y * s + pad, s - pad * 2, s - pad * 2, s * 0.25); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  };
+
+  const step = () => {
+    const g = st.current;
+    if (g.queue.length) g.dir = g.queue.shift();
+    const head = { x: g.snake[0].x + g.dir.x, y: g.snake[0].y + g.dir.y };
+    const hitWall = head.x < 0 || head.y < 0 || head.x >= SN_N || head.y >= SN_N;
+    const ate = head.x === g.food.x && head.y === g.food.y;
+    const body = ate ? g.snake : g.snake.slice(0, -1);               // the tail moves away unless we grow
+    if (hitWall || body.some((p) => p.x === head.x && p.y === head.y)) {
+      setStatus('over');
+      if (g.score > best) { setBest(g.score); try { localStorage.setItem('hr_snake_best', String(g.score)); } catch (e) {} }
+      return false;
+    }
+    g.snake = [head, ...body];
+    if (ate) { g.score += 1; setScore(g.score); g.food = freeCell(g.snake); g.ms = Math.max(SN_MIN_MS, g.ms - 4); }
+    draw();
+    return true;
+  };
+
+  const turn = (x, y) => {
+    const g = st.current; if (!g) return;
+    const last = g.queue.length ? g.queue[g.queue.length - 1] : g.dir;
+    if ((x === -last.x && y === -last.y) || (x === last.x && y === last.y)) return;   // no reversing into yourself
+    if (g.queue.length < 3) g.queue.push({ x, y });
+    if (status === 'ready') setStatus('playing');
+  };
+
+  const startOver = () => { reset(); draw(); setStatus('playing'); };
+
+  // canvas size follows its CSS box (crisp on hi-dpi)
+  gE(() => {
+    reset();
+    const fit = () => { const c = cv.current; if (!c) return; const px = Math.round(c.clientWidth * (window.devicePixelRatio || 1)); c.width = c.height = px; draw(); };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+
+  // game loop
+  gE(() => {
+    if (status !== 'playing') return;
+    let t;
+    const tick = () => { if (step()) t = setTimeout(tick, st.current.ms); };
+    t = setTimeout(tick, st.current.ms);
+    return () => clearTimeout(t);
+  }, [status]);
+
+  // keyboard
+  gE(() => {
+    const keys = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+    const onKey = (e) => {
+      if (e.target.closest && e.target.closest('input, textarea, select')) return;
+      const k = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+      if (k) { e.preventDefault(); if (status === 'over') return; turn(k[0], k[1]); return; }
+      if (e.key === ' ') { e.preventDefault(); if (status === 'playing') setStatus('paused'); else if (status === 'paused') setStatus('playing'); else if (status === 'over') startOver(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [status, best]);
+
+  // swipe
+  const onTouchStart = (e) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; };
+  const onTouchEnd = (e) => {
+    if (!touch.current) return;
+    const t = e.changedTouches[0], dx = t.clientX - touch.current.x, dy = t.clientY - touch.current.y;
+    touch.current = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    if (status === 'over') return;
+    Math.abs(dx) > Math.abs(dy) ? turn(Math.sign(dx), 0) : turn(0, Math.sign(dy));
+  };
+
+  return (
+    <div className="gm-game">
+      <div className="gm-stats mono"><span>score <b>{score}</b></span><span>best <b>{best}</b></span><span className="gm-dim">{status === 'paused' ? 'paused' : 'arrows / WASD / swipe · space pauses'}</span></div>
+      <div className="sn-wrap">
+        <canvas ref={cv} className="sn-canvas" aria-label="Snake game board" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
+        {status !== 'playing' && (
+          <div className="sn-overlay">
+            {status === 'over' && <p className="serif">Game over · {score}</p>}
+            {status === 'paused' && <p className="serif">Paused</p>}
+            <button type="button" className="md-btn primary" data-autofocus
+              onClick={() => (status === 'paused' ? setStatus('playing') : startOver())}>
+              {status === 'paused' ? 'Resume' : status === 'over' ? 'Play again' : 'Start'}
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="sn-pad" aria-label="Direction controls">
+        <button type="button" className="md-btn" aria-label="Up" onClick={() => turn(0, -1)}>▲</button>
+        <button type="button" className="md-btn" aria-label="Left" onClick={() => turn(-1, 0)}>◀</button>
+        <button type="button" className="md-btn" aria-label="Down" onClick={() => turn(0, 1)}>▼</button>
+        <button type="button" className="md-btn" aria-label="Right" onClick={() => turn(1, 0)}>▶</button>
+      </div>
+    </div>
+  );
+}
+
+/* ========================== SNAKES & LADDERS ========================== */
+
+// Our own layout (start square -> end square).
+const SL_LADDERS = { 3: 22, 8: 30, 20: 41, 27: 56, 50: 69, 57: 76, 63: 81, 72: 93 };
+const SL_SNAKES = { 17: 4, 33: 12, 46: 25, 54: 34, 66: 45, 78: 59, 89: 68, 97: 79, 99: 80 };
+const SL_NAMES = ['You', 'CPU'];
+
+// square n (1..100) -> centre in a 10x10 viewBox; rows snake left/right from the bottom
+function slXY(n) {
+  if (n < 1) return { x: -0.45, y: 9.5 };            // waiting off the board, left of square 1
+  const r = Math.floor((n - 1) / 10), c = (n - 1) % 10;
+  return { x: (r % 2 ? 9 - c : c) + 0.5, y: 9 - r + 0.5 };
+}
+
+function Ladder({ from, to }) {
+  const a = slXY(from), b = slXY(to), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+  const nx = (-dy / len) * 0.16, ny = (dx / len) * 0.16, rungs = Math.floor(len / 0.45);
+  return (
+    <g className="sl-ladder">
+      <line x1={a.x + nx} y1={a.y + ny} x2={b.x + nx} y2={b.y + ny} />
+      <line x1={a.x - nx} y1={a.y - ny} x2={b.x - nx} y2={b.y - ny} />
+      {Array.from({ length: rungs }, (_, i) => {
+        const t = (i + 0.5) / rungs, x = a.x + dx * t, y = a.y + dy * t;
+        return <line key={i} x1={x + nx} y1={y + ny} x2={x - nx} y2={y - ny} />;
+      })}
+    </g>
+  );
+}
+
+function SnakeLine({ from, to }) {
+  const h = slXY(from), t = slXY(to), mx = (h.x + t.x) / 2, my = (h.y + t.y) / 2;
+  const dx = t.x - h.x, dy = t.y - h.y, len = Math.hypot(dx, dy), w = Math.min(1.2, len * 0.3);
+  const ox = (-dy / len) * w, oy = (dx / len) * w;     // S-curve bulges either side of the midline
+  const d = `M${h.x},${h.y} C${h.x + dx * 0.25 + ox},${h.y + dy * 0.25 + oy} ${mx - ox},${my - oy} ${mx},${my} S${t.x - dx * 0.25 - ox},${t.y - dy * 0.25 - oy} ${t.x},${t.y}`;
+  return (
+    <g className="sl-snake">
+      <path d={d} />
+      <circle cx={h.x} cy={h.y} r="0.2" />
+    </g>
+  );
+}
+
+function SnakesLadders() {
+  const fresh = () => ({ pos: [0, 0], turn: 0, roll: null, busy: false, winner: null, msg: 'Your turn. Roll the die.' });
+  const [g, setG] = gS(fresh);
+  const timers = gR([]);
+  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+  gE(() => () => timers.current.forEach(clearTimeout), []);
+
+  const play = () => {
+    if (g.busy || g.winner !== null) return;
+    const who = g.turn, roll = rollDie(), from = g.pos[who];
+    const landing = from + roll;
+    if (landing > 100) {                                                   // exact roll needed
+      setG((s) => ({ ...s, roll, busy: true, msg: `${SL_NAMES[who]} rolled ${roll}: needs exactly ${100 - from}.` }));
+      later(() => setG((s) => ({ ...s, busy: false, turn: 1 - who, msg: who ? 'Your turn.' : 'CPU is rolling…' })), 900);
+      return;
+    }
+    const jump = SL_LADDERS[landing] || SL_SNAKES[landing];
+    setG((s) => { const pos = [...s.pos]; pos[who] = landing; return { ...s, pos, roll, busy: true, msg: `${SL_NAMES[who]} rolled ${roll}.` }; });
+    const settle = (final) => {
+      if (final === 100) { setG((s) => ({ ...s, busy: false, winner: who, msg: who ? 'CPU wins this round.' : 'You win! 🎉' })); return; }
+      later(() => setG((s) => ({ ...s, busy: false, turn: 1 - who, msg: who ? 'Your turn.' : 'CPU is rolling…' })), 500);
+    };
+    if (jump) {
+      later(() => {
+        setG((s) => { const pos = [...s.pos]; pos[who] = jump; return { ...s, pos, msg: `${SL_NAMES[who]} ${jump > landing ? 'climbed a ladder' : 'hit a snake'}: ${landing} → ${jump}.` }; });
+        later(() => settle(jump), 500);
+      }, 550);
+    } else later(() => settle(landing), 350);
+  };
+
+  // CPU plays on its turn
+  gE(() => { if (g.turn === 1 && !g.busy && g.winner === null) { const t = setTimeout(play, 800); return () => clearTimeout(t); } }, [g.turn, g.busy, g.winner]);
+
+  const tokens = [0, 1].map((p) => {
+    const { x, y } = slXY(g.pos[p]), shared = g.pos[0] === g.pos[1];
+    return { p, x: x + (shared ? (p ? 0.18 : -0.18) : 0), y };
+  });
+
+  return (
+    <div className="gm-game">
+      <div className="gm-stats mono">
+        <span><i className="gm-dot you" /> you <b>{g.pos[0]}</b></span>
+        <span><i className="gm-dot cpu" /> cpu <b>{g.pos[1]}</b></span>
+        <span className="gm-dim">first to 100 · exact roll to finish</span>
+      </div>
+      <svg className="sl-board" viewBox="-0.9 0 10.9 10" role="img" aria-label={`Snakes and ladders board. You are on ${g.pos[0]}, CPU on ${g.pos[1]}.`}>
+        {Array.from({ length: 100 }, (_, i) => {
+          const n = i + 1, { x, y } = slXY(n);
+          return (
+            <g key={n}>
+              <rect x={x - 0.5} y={y - 0.5} width="1" height="1" className={(Math.floor(x) + Math.floor(y)) % 2 ? 'sl-c a' : 'sl-c b'} />
+              <text x={x - 0.42} y={y - 0.28} className="sl-n">{n}</text>
+            </g>
+          );
+        })}
+        {Object.entries(SL_LADDERS).map(([a, b]) => <Ladder key={'l' + a} from={+a} to={b} />)}
+        {Object.entries(SL_SNAKES).map(([a, b]) => <SnakeLine key={'s' + a} from={+a} to={b} />)}
+        {tokens.map((t) => (
+          <g key={t.p} className="sl-token" style={{ transform: `translate(${t.x}px, ${t.y}px)` }}>
+            <circle r="0.27" className={t.p ? 'cpu' : 'you'} />
+          </g>
+        ))}
+      </svg>
+      <div className="gm-row">
+        <button type="button" className="md-btn primary" data-autofocus onClick={play}
+          disabled={g.turn !== 0 || g.busy || g.winner !== null}>Roll {g.roll ? DIE_FACE[g.roll] : '🎲'}</button>
+        <span className="gm-msg" aria-live="polite">{g.msg}</span>
+        {g.winner !== null && <button type="button" className="md-btn" onClick={() => setG(fresh())}>Play again</button>}
+      </div>
+    </div>
+  );
+}
+
+/* ================================ LUDO ================================ */
+// 15x15 board, 52-square loop, clockwise. Colours: 0 red (top-left, you), 1 green, 2 yellow, 3 blue.
+// A piece's progress p: -1 in yard, 0..50 on the loop (from its own start), 51..55 home column, 56 home.
+
+const LD_COLORS = [
+  { name: 'Red', fill: '#e2504c' }, { name: 'Green', fill: '#2f9e5c' },
+  { name: 'Yellow', fill: '#e3a90f' }, { name: 'Blue', fill: '#2f7fe0' },
+];
+const LD_TRACK = (() => {
+  const t = [], seg = (pts) => pts.forEach((p) => t.push(p)), range = (a, b) => (a <= b ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : Array.from({ length: a - b + 1 }, (_, i) => a - i));
+  seg(range(1, 5).map((x) => [x, 6])); seg(range(5, 0).map((y) => [6, y])); seg([[7, 0], [8, 0]]);
+  seg(range(1, 5).map((y) => [8, y])); seg(range(9, 14).map((x) => [x, 6])); seg([[14, 7], [14, 8]]);
+  seg(range(13, 9).map((x) => [x, 8])); seg(range(9, 14).map((y) => [8, y])); seg([[7, 14], [6, 14]]);
+  seg(range(13, 9).map((y) => [6, y])); seg(range(5, 0).map((x) => [x, 8])); seg([[0, 7], [0, 6]]);
+  return t;                                                                   // 52 squares
+})();
+const LD_HOME = [
+  [1, 2, 3, 4, 5].map((x) => [x, 7]), [1, 2, 3, 4, 5].map((y) => [7, y]),
+  [13, 12, 11, 10, 9].map((x) => [x, 7]), [13, 12, 11, 10, 9].map((y) => [7, y]),
+];
+const LD_YARD = [
+  [[2, 2], [4, 2], [2, 4], [4, 4]], [[11, 2], [13, 2], [11, 4], [13, 4]],
+  [[11, 11], [13, 11], [11, 13], [13, 13]], [[2, 11], [4, 11], [2, 13], [4, 13]],
+];
+const LD_FINISH = [[6.6, 7.5], [7.5, 6.6], [8.4, 7.5], [7.5, 8.4]];
+const LD_SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);                      // starts + stars
+
+const ldAbs = (color, p) => (color * 13 + p) % 52;
+function ldXY(color, p, i) {
+  if (p < 0) return { x: LD_YARD[color][i][0], y: LD_YARD[color][i][1] };
+  if (p <= 50) { const [x, y] = LD_TRACK[ldAbs(color, p)]; return { x: x + 0.5, y: y + 0.5 }; }
+  if (p <= 55) { const [x, y] = LD_HOME[color][p - 51]; return { x: x + 0.5, y: y + 0.5 }; }
+  return { x: LD_FINISH[color][0], y: LD_FINISH[color][1] };
+}
+const ldLegal = (mine, roll) => mine.map((p, i) => ((p < 0 && roll === 6) || (p >= 0 && p + roll <= 56) ? i : -1)).filter((i) => i >= 0);
+
+// Returns the next pieces and what happened. Landing on an opponent outside a safe square sends it home.
+function ldApply(s, color, i, roll) {
+  const pieces = s.pieces.map((a) => [...a]);
+  const p = pieces[color][i], np = p < 0 ? 0 : p + roll;
+  pieces[color][i] = np;
+  let captured = false;
+  if (np <= 50 && !LD_SAFE.has(ldAbs(color, np))) {
+    s.players.forEach((o) => {
+      if (o === color) return;
+      pieces[o] = pieces[o].map((q) => (q >= 0 && q <= 50 && ldAbs(o, q) === ldAbs(color, np) ? ((captured = true), -1) : q));
+    });
+  }
+  return { pieces, captured, finished: np === 56 };
+}
+
+// CPU: capture > bring a piece home > leave the yard > reach safety > escape danger > advance the leader
+function ldPick(s, color, moves, roll) {
+  const threatened = (pcs, c, q) => q >= 0 && q <= 50 && !LD_SAFE.has(ldAbs(c, q)) && s.players.some((o) => o !== c && pcs[o].some((r) => r >= 0 && r <= 50 && ((ldAbs(c, q) - ldAbs(o, r) + 52) % 52) >= 1 && ((ldAbs(c, q) - ldAbs(o, r) + 52) % 52) <= 6));
+  let best = moves[0], bestScore = -Infinity;
+  moves.forEach((i) => {
+    const p = s.pieces[color][i], r = ldApply(s, color, i, roll), np = r.pieces[color][i];
+    let score = np;
+    if (r.captured) score += 100;
+    if (r.finished) score += 80;
+    if (p < 0) score += 60;
+    if (np <= 50 && LD_SAFE.has(ldAbs(color, np))) score += 25;
+    if (threatened(s.pieces, color, p)) score += 30;
+    if (threatened(r.pieces, color, np)) score -= 35;
+    if (score > bestScore) { bestScore = score; best = i; }
+  });
+  return best;
+}
+
+const ldWho = (c) => (c === 0 ? 'You' : LD_COLORS[c].name);
+
+function Ludo() {
+  const [g, setG] = gS(null);                                       // null => choose players
+
+  const start = (n) => setG({
+    players: n === 2 ? [0, 2] : [0, 1, 2, 3],
+    pieces: [0, 1, 2, 3].map(() => [-1, -1, -1, -1]),
+    turn: 0, roll: null, phase: 'roll', winner: null, msg: 'Your turn. Roll the die (a 6 leaves the yard).',
+  });
+  const color = g ? g.players[g.turn] : 0;
+
+  const nextTurn = (s, msg) => {
+    const turn = (s.turn + 1) % s.players.length, c = s.players[turn];
+    return { ...s, turn, roll: null, phase: 'roll', msg: (msg ? msg + ' ' : '') + (c === 0 ? 'Your turn.' : `${LD_COLORS[c].name}'s turn.`) };
+  };
+
+  const doRoll = () => setG((s) => {
+    if (!s || s.phase !== 'roll') return s;
+    const roll = rollDie(), c = s.players[s.turn], moves = ldLegal(s.pieces[c], roll);
+    return { ...s, roll, phase: moves.length ? 'move' : 'pass', msg: `${ldWho(c)} rolled ${roll}${moves.length ? '.' : ': no move.'}${moves.length && c === 0 ? ' Pick a piece.' : ''}` };
+  });
+
+  const doMove = (i) => setG((s) => {
+    if (!s || s.phase !== 'move') return s;
+    const c = s.players[s.turn];
+    if (!ldLegal(s.pieces[c], s.roll).includes(i)) return s;
+    const r = ldApply(s, c, i, s.roll), next = { ...s, pieces: r.pieces };
+    if (r.pieces[c].every((p) => p === 56)) return { ...next, phase: 'over', winner: c, msg: c === 0 ? 'You win! 🎉' : `${LD_COLORS[c].name} wins.` };
+    const note = r.captured ? `${ldWho(c)} captured a piece!` : r.finished ? `${ldWho(c)} brought a piece home.` : '';
+    if (s.roll === 6 || r.captured || r.finished) return { ...next, roll: null, phase: 'roll', msg: `${note} ${ldWho(c)} ${c === 0 ? 'roll' : 'rolls'} again.`.trim() };
+    return nextTurn(next, note);
+  });
+
+  // drive the CPUs, auto-pass, and auto-move when you have exactly one option
+  gE(() => {
+    if (!g || g.phase === 'over') return;
+    const human = color === 0;
+    let t;
+    if (g.phase === 'pass') t = setTimeout(() => setG((s) => nextTurn(s)), 1000);
+    else if (g.phase === 'roll' && !human) t = setTimeout(doRoll, 650);
+    else if (g.phase === 'move') {
+      const moves = ldLegal(g.pieces[color], g.roll);
+      if (!human) t = setTimeout(() => doMove(ldPick(g, color, moves, g.roll)), 600);
+      else if (moves.length === 1) t = setTimeout(() => doMove(moves[0]), 450);
+    }
+    return () => clearTimeout(t);
+  }, [g]);
+
+  if (!g) {
+    return (
+      <div className="gm-game gm-setup">
+        <p className="serif gm-big">Ludo</p>
+        <p className="gm-dim">You play Red. Roll a 6 to leave the yard, land on rivals to send them home, and bring all four pieces to the centre. Stars and start squares are safe.</p>
+        <div className="gm-row">
+          <button type="button" className="md-btn primary" data-autofocus onClick={() => start(2)}>You vs 1 CPU</button>
+          <button type="button" className="md-btn" onClick={() => start(4)}>You vs 3 CPUs</button>
+        </div>
+      </div>
+    );
+  }
+
+  const movable = g.phase === 'move' && color === 0 ? ldLegal(g.pieces[0], g.roll) : [];
+  const tokens = [];
+  g.players.forEach((c) => g.pieces[c].forEach((p, i) => tokens.push({ c, i, p, ...ldXY(c, p, i) })));
+  const stacks = {};
+  tokens.forEach((t) => { const k = t.x + ',' + t.y; t.k = (stacks[k] = (stacks[k] || 0) + 1) - 1; });
+  const cell = (x, y, cls, fill, key) => <rect key={key} x={x} y={y} width="1" height="1" className={cls} style={fill ? { fill } : undefined} />;
+
+  return (
+    <div className="gm-game">
+      <div className="gm-stats mono">
+        {g.players.map((c) => (
+          <span key={c} className={c === color && g.phase !== 'over' ? 'gm-turn' : ''}>
+            <i className="gm-dot" style={{ background: LD_COLORS[c].fill }} /> {c === 0 ? 'you' : LD_COLORS[c].name.toLowerCase()} <b>{g.pieces[c].filter((p) => p === 56).length}/4</b>
+          </span>
+        ))}
+      </div>
+      <svg className="ld-board" viewBox="0 0 15 15" role="img" aria-label="Ludo board">
+        <rect width="15" height="15" className="ld-bg" />
+        {[[0, 0], [9, 0], [9, 9], [0, 9]].map(([x, y], c) => (
+          <g key={'y' + c}>
+            <rect x={x} y={y} width="6" height="6" style={{ fill: LD_COLORS[c].fill }} />
+            <rect x={x + 1} y={y + 1} width="4" height="4" rx="0.4" className="ld-yard" />
+            {LD_YARD[c].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="0.45" className="ld-spot" />)}
+          </g>
+        ))}
+        {LD_TRACK.map(([x, y], i) => cell(x, y, 'ld-cell', i % 13 === 0 ? LD_COLORS[i / 13].fill : null, 't' + i))}
+        {LD_TRACK.map(([x, y], i) => (LD_SAFE.has(i) && i % 13 ? <text key={'s' + i} x={x + 0.5} y={y + 0.72} className="ld-star">★</text> : null))}
+        {LD_HOME.map((col, c) => col.map(([x, y], k) => cell(x, y, 'ld-cell', LD_COLORS[c].fill, 'h' + c + k)))}
+        <polygon points="6,6 6,9 7.5,7.5" style={{ fill: LD_COLORS[0].fill }} />
+        <polygon points="6,6 9,6 7.5,7.5" style={{ fill: LD_COLORS[1].fill }} />
+        <polygon points="9,6 9,9 7.5,7.5" style={{ fill: LD_COLORS[2].fill }} />
+        <polygon points="6,9 9,9 7.5,7.5" style={{ fill: LD_COLORS[3].fill }} />
+        {tokens.map((t) => {
+          const can = t.c === 0 && movable.includes(t.i);
+          const off = t.k * 0.16;
+          return (
+            <g key={t.c + '-' + t.i} className={'ld-token' + (can ? ' can' : '')}
+              style={{ transform: `translate(${t.x + off}px, ${t.y - off}px)` }}
+              {...(can ? { role: 'button', tabIndex: 0, 'aria-label': `Move piece ${t.i + 1}`, onClick: () => doMove(t.i), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doMove(t.i); } } } : {})}>
+              {can && <circle r="0.5" className="ld-ring" />}
+              <circle r="0.34" style={{ fill: LD_COLORS[t.c].fill }} className="ld-piece" />
+            </g>
+          );
+        })}
+      </svg>
+      <div className="gm-row">
+        <button type="button" className="md-btn primary" data-autofocus onClick={doRoll}
+          disabled={color !== 0 || g.phase !== 'roll'}>Roll {g.roll ? DIE_FACE[g.roll] : '🎲'}</button>
+        <span className="gm-msg" aria-live="polite">{g.msg}</span>
+        {g.phase === 'over' && <button type="button" className="md-btn" onClick={() => setG(null)}>New game</button>}
+      </div>
+    </div>
+  );
+}
+
+/* ============================ PLAY ONLINE ============================ */
+// Third-party sites, opened in a new tab. Checked reachable 2026-12-24.
+const ONLINE_GAMES = [
+  { name: 'Quake III Arena (Q3JS)', url: 'https://q3js.com', kind: 'arena FPS · multiplayer', desc: 'The classic arena shooter compiled to WebAssembly. Pick a live server and jump in, no install.' },
+  { name: '2048', url: 'https://play2048.co', kind: 'puzzle', desc: 'Slide and merge tiles to reach 2048. The original open-source version.' },
+  { name: 'Lichess', url: 'https://lichess.org', kind: 'chess · multiplayer', desc: 'Free, open-source chess: play people or the computer, puzzles, no ads.' },
+  { name: 'Open-source games on itch.io', url: 'https://itch.io/games/html5/tag-open-source', kind: 'collection', desc: 'Hundreds of free browser games from indie developers, with source.' },
+];
+
+function PlayOnline() {
+  return (
+    <div className="gm-online">
+      {ONLINE_GAMES.map((o) => (
+        <a key={o.url} className="gm-link" href={o.url} target="_blank" rel="noopener noreferrer">
+          <span className="gm-link-hd"><b className="serif">{o.name}</b><span className="mono gm-dim">{o.kind} ↗</span></span>
+          <span className="gm-dim">{o.desc}</span>
+        </a>
+      ))}
+      <p className="gm-dim gm-note">These are external sites run by others; they open in a new tab.</p>
+    </div>
+  );
+}
+
+/* ============================ GAMES MODAL ============================ */
+
+const GAME_TABS = [
+  { id: 'snake', label: 'Snake', C: SnakeGame },
+  { id: 'snl', label: 'Snakes & Ladders', C: SnakesLadders },
+  { id: 'ludo', label: 'Ludo', C: Ludo },
+  { id: 'online', label: 'Play online', C: PlayOnline },
+];
+
+function Games({ onClose }) {
+  const [tab, setTab] = gS(() => { try { return localStorage.getItem('hr_game_tab') || 'snake'; } catch (e) { return 'snake'; } });
+  gE(() => { try { localStorage.setItem('hr_game_tab', tab); } catch (e) {} }, [tab]);
+  const Active = (GAME_TABS.find((t) => t.id === tab) || GAME_TABS[0]).C;
+  return (
+    <Modal title="Games" note="free · no sign-up · runs in your browser" onClose={onClose} wide>
+      <div className="gm-tabs" role="tablist" aria-label="Games">
+        {GAME_TABS.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="gm-tab mono" onClick={() => setTab(t.id)}>{t.label}</button>
+        ))}
+      </div>
+      <div role="tabpanel" aria-label={tab}><Active key={tab} /></div>
+    </Modal>
+  );
+}
+
+Object.assign(window, { Games });
