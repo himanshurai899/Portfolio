@@ -98,7 +98,7 @@
 
 *{box-sizing:border-box;}
 
-html{scroll-behavior:smooth;}
+html{scroll-behavior:smooth;scroll-padding-top:84px;}  /* keep anchored headings clear of the fixed nav */
 
 @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
 
@@ -129,6 +129,13 @@ body{
 body.has-cursor{cursor:none;}
 
 body.has-cursor a, body.has-cursor button, body.has-cursor [data-magnetic]{cursor:none;}
+
+/* The cursor companion (z-index 60) sits behind the theme panel, so restore the native cursor inside it */
+body.has-cursor .twk-panel{cursor:auto;}
+
+body.has-cursor .twk-panel .twk-hd{cursor:move;}
+
+body.has-cursor .twk-panel :is(button, select, input, [role="switch"]){cursor:pointer;}
 
 ::selection{background:var(--accent);color:var(--bg);}
 
@@ -194,9 +201,12 @@ section{position:relative;}
 
   padding:20px 32px;
 
-  mix-blend-mode:difference;
+  /* frosted bar: page content scrolls behind it instead of showing through */
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
 
-  pointer-events:none;
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+
+  border-bottom:1px solid var(--line-soft);
 
 }
 
@@ -206,7 +216,7 @@ section{position:relative;}
 
   font-family:'JetBrains Mono', monospace;font-size:13px;letter-spacing:.1em;
 
-  color:#fff;display:flex;gap:9px;align-items:center;
+  color:var(--ink);display:flex;gap:9px;align-items:center;
 
 }
 
@@ -218,13 +228,15 @@ section{position:relative;}
 
 .nav .navbtn{
   font-family:'JetBrains Mono', monospace;font-size:12px;letter-spacing:.08em;
-  color:#fff;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:999px;
+  color:var(--ink);background:transparent;border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:999px;
   height:30px;padding:0 12px;cursor:pointer;opacity:.8;transition:opacity .25s, border-color .25s;
 }
 
-.nav .navbtn:hover, .nav .navbtn[aria-expanded="true"]{opacity:1;border-color:#fff;}
+body.has-cursor .nav .navbtn{cursor:none;}  /* match other links: the companion dot is the cursor */
 
-.nav .navbtn:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.nav .navbtn:hover, .nav .navbtn[aria-expanded="true"]{opacity:1;border-color:var(--ink);}
+
+.nav .navbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
 
 .nav .navbtn.icon{width:30px;padding:0;display:grid;place-items:center;}
 
@@ -236,7 +248,7 @@ section{position:relative;}
 
   font-family:'JetBrains Mono', monospace;font-size:12px;letter-spacing:.08em;
 
-  color:#fff;opacity:.7;transition:opacity .25s;
+  color:var(--ink);opacity:.7;transition:opacity .25s;
 
 }
 
