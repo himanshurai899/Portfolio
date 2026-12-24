@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .bg{fill:#0a0a0b}.ink{stroke:#f4f1ea}.dot{fill:#e0844b}
+    @media (prefers-color-scheme: light){.bg{fill:#f3f0e8}.ink{stroke:#1a1813}.dot{fill:#bd4f2a}}
+  </style>
+  <rect class="bg" width="64" height="64" rx="14"/>
+  <g class="ink" fill="none" stroke-width="5" stroke-linejoin="round" transform="translate(3.4 0) skewX(-6)">
+    <path d="M15 17v30M15 32h17M32 17v30M32 17h8a7.5 7.5 0 0 1 0 15h-8M37.5 32 46 47"/>
+  </g>
+  <circle class="dot" cx="52" cy="45" r="3.6"/>
+</svg>

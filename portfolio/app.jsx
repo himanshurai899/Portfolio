@@ -34,9 +34,51 @@ const DIRECTIONS = [
 
  
 
+const LIGHT_DIRECTION = 'paper';   // the only light theme; the rest are dark
+
+// First visit (no saved theme): follow the OS light/dark preference.
+// Must agree with the no-flash script in index.html.
+function initialTweaks() {
+
+  try {
+
+    const saved = JSON.parse(localStorage.getItem('hr_tweaks') || '{}');
+
+    if (!saved.direction && matchMedia('(prefers-color-scheme: light)').matches) return { ...TWEAK_DEFAULTS, direction: LIGHT_DIRECTION };
+
+  } catch (e) {}
+
+  return TWEAK_DEFAULTS;
+
+}
+
+
+
 function App() {
 
-  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [t, setTweak] = useTweaks(initialTweaks());
+
+  const [panelOpen, setPanelOpen] = uS(false);
+
+  const isLight = t.direction === LIGHT_DIRECTION;
+
+  // Light -> paper; dark -> the dark theme the visitor last used (default noir).
+  const toggleMode = () => isLight
+    ? setTweak('direction', t.darkDirection || TWEAK_DEFAULTS.direction)
+    : setTweak({ darkDirection: t.direction, direction: LIGHT_DIRECTION });
+
+  const resetTheme = () => {
+    setTweak({ ...TWEAK_DEFAULTS, darkDirection: TWEAK_DEFAULTS.direction });
+    try { localStorage.removeItem('hr_tweaks'); } catch (e) {}
+  };
+
+  // Escape closes the theme panel
+  uE(() => {
+    if (!panelOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setPanelOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [panelOpen]);
 
   const [introDone, setIntroDone] = uS(false);
 
@@ -44,7 +86,11 @@ function App() {
 
   // apply theme
 
-  uE(() => { document.documentElement.setAttribute('data-theme', t.direction); }, [t.direction]);
+  uE(() => {
+    document.documentElement.setAttribute('data-theme', t.direction);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+  }, [t.direction]);
 
   // grain toggle
 
@@ -74,7 +120,8 @@ function App() {
 
       {t.cursor && <Cursor />}
 
-      <Nav />
+      <Nav light={isLight} onToggleMode={toggleMode}
+        panelOpen={panelOpen} onTogglePanel={() => setPanelOpen((o) => !o)} />
 
       <Rail />
 
@@ -98,7 +145,7 @@ function App() {
 
  
 
-      <TweaksPanel>
+      <TweaksPanel title="Theme" open={panelOpen} onClose={() => setPanelOpen(false)}>
 
         <TweakSection label="Visual direction" />
 
@@ -107,6 +154,12 @@ function App() {
           options={DIRECTIONS.map(d=>({value:d.v,label:d.label}))}
 
           onChange={(v)=>setTweak('direction', v)} />
+
+        <TweakRadio label="Mode" value={isLight ? 'light' : 'dark'}
+
+          options={['dark','light']}
+
+          onChange={(v)=>{ if ((v === 'light') !== isLight) toggleMode(); }} />
 
  
 
@@ -129,6 +182,8 @@ function App() {
           options={['bold','literal']}
 
           onChange={(v)=>setTweak('headline', v)} />
+
+        <TweakButton label="Reset to defaults" secondary onClick={resetTheme} />
 
       </TweaksPanel>
 

@@ -344,7 +344,11 @@ const __TWEAKS_STYLE = `
 
 function useTweaks(defaults) {
 
-  const [values, setValues] = React.useState(defaults);
+  // Visitor choices persist in localStorage (only the keys they changed).
+  const [values, setValues] = React.useState(() => {
+    try { return { ...defaults, ...JSON.parse(localStorage.getItem('hr_tweaks') || '{}') }; }
+    catch (e) { return defaults; }
+  });
 
   // Accepts either setTweak('key', value) or setTweak({ key: value, ... }) so a
 
@@ -359,6 +363,10 @@ function useTweaks(defaults) {
       ? keyOrEdits : { [keyOrEdits]: val };
 
     setValues((prev) => ({ ...prev, ...edits }));
+    try {
+      const saved = JSON.parse(localStorage.getItem('hr_tweaks') || '{}');
+      localStorage.setItem('hr_tweaks', JSON.stringify({ ...saved, ...edits }));
+    } catch (e) {}
 
     window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
 
@@ -390,9 +398,12 @@ function useTweaks(defaults) {
 
 // is what actually hides the panel.
 
-function TweaksPanel({ title = 'Tweaks', children }) {
+function TweaksPanel({ title = 'Tweaks', children, open: visitorOpen = false, onClose }) {
 
-  const [open, setOpen] = React.useState(false);
+  // hostOpen: design-tool edit mode. visitorOpen: the site's own show/hide button.
+  const [hostOpen, setOpen] = React.useState(false);
+
+  const open = hostOpen || visitorOpen;
 
   const dragRef = React.useRef(null);
 
@@ -480,6 +491,8 @@ function TweaksPanel({ title = 'Tweaks', children }) {
 
     setOpen(false);
 
+    onClose && onClose();
+
     window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*');
 
   };
@@ -538,7 +551,7 @@ function TweaksPanel({ title = 'Tweaks', children }) {
 
       <style>{__TWEAKS_STYLE}</style>
 
-      <div ref={dragRef} className="twk-panel" data-omelette-chrome=""
+      <div ref={dragRef} className="twk-panel" data-omelette-chrome="" role="dialog" aria-label={title}
 
            style={{ right: offsetRef.current.x, bottom: offsetRef.current.y }}>
 
@@ -546,7 +559,7 @@ function TweaksPanel({ title = 'Tweaks', children }) {
 
           <b>{title}</b>
 
-          <button className="twk-x" aria-label="Close tweaks"
+          <button className="twk-x" aria-label={'Close ' + title.toLowerCase()}
 
                   onMouseDown={(e) => e.stopPropagation()}
 

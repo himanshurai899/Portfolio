@@ -210,7 +210,25 @@ section{position:relative;}
 
 }
 
-.nav .mark .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);mix-blend-mode:normal;}
+.nav .mark .monogram{width:26px;height:21px;flex:none;}
+
+.nav .navright{display:flex;align-items:center;gap:26px;}
+
+.nav .navtools{display:flex;align-items:center;gap:8px;pointer-events:auto;}
+
+.nav .navbtn{
+  font-family:'JetBrains Mono', monospace;font-size:12px;letter-spacing:.08em;
+  color:#fff;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:999px;
+  height:30px;padding:0 12px;cursor:pointer;opacity:.8;transition:opacity .25s, border-color .25s;
+}
+
+.nav .navbtn:hover, .nav .navbtn[aria-expanded="true"]{opacity:1;border-color:#fff;}
+
+.nav .navbtn:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+
+.nav .navbtn.icon{width:30px;padding:0;display:grid;place-items:center;}
+
+.nav .navbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 
 .nav .navlinks{display:flex;gap:26px;}
 

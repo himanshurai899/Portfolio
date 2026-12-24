@@ -26,13 +26,38 @@ const SECTIONS = [
 
 /* ---------------- NAV + RAIL ---------------- */
 
-function Nav() {
+/* HR ligature monogram: same geometry as portfolio/favicon.svg and logo.svg */
+function Monogram() {
+
+  return (
+
+    <svg className="monogram" viewBox="8 12 50 40" aria-hidden="true">
+
+      <g fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" transform="translate(3.4 0) skewX(-6)">
+
+        <path d="M15 17v30M15 32h17M32 17v30M32 17h8a7.5 7.5 0 0 1 0 15h-8M37.5 32 46 47" />
+
+      </g>
+
+      <circle cx="52" cy="45" r="3.6" fill="var(--accent)" />
+
+    </svg>
+
+  );
+
+}
+
+
+
+function Nav({ light, onToggleMode, panelOpen, onTogglePanel }) {
 
   return (
 
     <nav className="nav">
 
-      <a className="mark" href="#hero"><span className="dot"></span>himanshu rai</a>
+      <a className="mark" href="#hero" aria-label="Himanshu Rai, back to top"><Monogram />himanshu rai</a>
+
+      <div className="navright">
 
       <div className="navlinks">
 
@@ -43,6 +68,24 @@ function Nav() {
         <a href="#beyond">beyond</a>
 
         <a href="#contact" data-cursor="say hi">contact</a>
+
+      </div>
+
+      <div className="navtools">
+
+        <button type="button" className="navbtn icon" onClick={onToggleMode}
+          aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'} aria-pressed={light}>
+
+          {light
+            ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+            : <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>}
+
+        </button>
+
+        <button type="button" className="navbtn" onClick={onTogglePanel}
+          aria-expanded={panelOpen}>theme</button>
+
+      </div>
 
       </div>
 
