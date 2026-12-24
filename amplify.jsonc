@@ -1,0 +1,12 @@
+{
+  "name": "himanshu-portfolio",
+  "deploy": {
+    "install": "true",
+    "build": "mkdir -p public && cp -r index.html og-image.png portfolio uploads public/",
+    "output_directory": "public"
+  },
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}
